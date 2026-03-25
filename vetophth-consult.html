@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opti-Vet — Enhanced Consult</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1628;--navy2:#132035;--navy3:#1C2F4A;--panel:#162238;--border:rgba(100,160,255,0.12);--border2:rgba(100,160,255,0.22);--accent:#4A9EFF;--accent2:#7DC4FF;--teal:#3ECFA8;--amber:#F0A83A;--coral:#E8615A;--green:#4EC98A;--text:#E8EFF8;--text2:#8FA8C8;--text3:#526480;--mono:'DM Mono',monospace;--serif:'DM Serif Display',serif;--sans:'Outfit',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--navy);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TOPBAR */
+.topbar{padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--navy2);flex-shrink:0;flex-wrap:wrap;}
+.topbar-title{font-family:var(--serif);font-size:17px;color:var(--text);}
+.topbar-title span{color:var(--accent2);font-style:italic;}
+.btn{padding:6px 13px;border-radius:8px;border:none;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:500;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.btn-teal{background:rgba(62,207,168,.15);color:var(--teal);border:1px solid rgba(62,207,168,.3);}
+.btn-amber{background:rgba(240,168,58,.15);color:var(--amber);border:1px solid rgba(240,168,58,.3);}
+.btn-coral{background:rgba(232,97,90,.2);color:var(--coral);border:1px solid rgba(232,97,90,.4);}
+.btn-green{background:rgba(78,201,138,.15);color:var(--green);border:1px solid rgba(78,201,138,.3);}
+
+/* ALERT BANNERS */
+.alert-bar{padding:8px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0;}
+.alert{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:500;}
+.alert-red{background:rgba(232,97,90,.18);border:1px solid rgba(232,97,90,.4);color:#ffa09a;}
+.alert-amber{background:rgba(240,168,58,.15);border:1px solid rgba(240,168,58,.35);color:#f4c06a;}
+.alert-icon{font-size:13px;flex-shrink:0;}
+
+/* MAIN LAYOUT — columns collapse when empty */
+.workspace{display:grid;grid-template-columns:var(--photo-col,220px) 1fr 300px var(--draw-col,260px);flex:1;overflow:hidden;transition:grid-template-columns .25s ease;}
+
+/* PHOTO SIDEBAR LEFT — collapsible */
+.photo-sidebar{border-right:1px solid var(--border);background:var(--navy2);display:flex;flex-direction:column;overflow:hidden;transition:all .25s ease;}
+.photo-sidebar.collapsed{--photo-col:36px;}
+.photo-sidebar-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;white-space:nowrap;}
+.photo-sidebar.collapsed .photo-sidebar-head{padding:10px 0;justify-content:center;border-bottom:none;}
+.photo-sidebar.collapsed .photo-sidebar-title{display:none;}
+.photo-sidebar.collapsed .photo-scroll{display:none;}
+.photo-sidebar.collapsed .photo-import-btn{display:none;}
+.sidebar-collapsed-hint{display:none;flex-direction:column;align-items:center;gap:8px;padding:12px 0;cursor:pointer;}
+.photo-sidebar.collapsed .sidebar-collapsed-hint{display:flex;}
+.photo-sidebar.collapsed .photo-toggle-btn{transform:rotate(180deg);}
+.photo-scroll{overflow-y:auto;flex:1;padding:8px;}
+.photo-thumb-wrap{position:relative;margin-bottom:8px;cursor:pointer;border-radius:8px;overflow:hidden;border:1px solid var(--border);transition:all .15s;}
+.photo-thumb-wrap:hover{border-color:var(--accent);transform:scale(1.02);}
+.photo-thumb-wrap.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(74,158,255,.3);}
+.photo-img{width:100%;aspect-ratio:1;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:28px;}
+.photo-label{padding:4px 6px;background:rgba(11,22,40,.85);display:flex;justify-content:space-between;align-items:center;}
+.photo-label-date{font-size:9px;color:var(--text3);font-family:var(--mono);}
+.photo-label-eye{font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;}
+.eye-od{background:rgba(74,158,255,.8);color:#fff;}
+.eye-os{background:rgba(62,207,168,.8);color:#0B1628;}
+.photo-cat-tag{position:absolute;top:5px;left:5px;font-size:8px;font-weight:600;padding:1px 5px;border-radius:6px;background:rgba(11,22,40,.8);color:var(--text2);}
+.visit-divider{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:6px 2px 4px;border-top:1px solid var(--border);margin-top:4px;}
+.no-photos-state{padding:16px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.no-photos-state .nps-icon{font-size:28px;opacity:.25;}
+.no-photos-state .nps-text{font-size:10px;color:var(--text3);line-height:1.5;}
+
+/* MAIN CONSULT AREA */
+.consult-main{overflow-y:auto;display:flex;flex-direction:column;}
+
+/* VISIT HISTORY SUMMARY */
+.history-banner{background:rgba(74,158,255,.07);border-bottom:1px solid var(--border);padding:12px 18px;}
+.history-banner-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.visit-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.visit-pill{padding:5px 10px;background:var(--navy3);border:1px solid var(--border2);border-radius:8px;cursor:pointer;transition:all .15s;}
+.visit-pill:hover{border-color:var(--accent);}
+.visit-pill-date{font-size:10px;font-weight:600;color:var(--text2);font-family:var(--mono);}
+.visit-pill-dx{font-size:9px;color:var(--text3);margin-top:2px;}
+.ai-summary-box{background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:11px;color:var(--text2);line-height:1.6;}
+.ai-summary-box strong{color:var(--accent2);}
+
+/* PATIENT CARD */
+.patient-card{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;gap:14px;align-items:flex-start;}
+.patient-avatar{width:44px;height:44px;border-radius:10px;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.patient-info{flex:1;}
+.patient-name-lg{font-family:var(--serif);font-size:18px;color:var(--text);}
+.patient-meta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:3px;}
+.meta-item{font-size:10px;color:var(--text3);}
+.meta-item strong{color:var(--text2);}
+.lang-toggle{display:flex;gap:4px;margin-left:auto;}
+.lang-btn{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .15s;}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* EXAM FORM */
+.exam-section{margin:0 18px 14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.exam-head{padding:10px 14px;background:var(--navy3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.exam-head-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.exam-2col{display:grid;grid-template-columns:120px 1fr 1fr;}
+.exam-col-head{padding:7px 10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.exam-col-head.od{background:rgba(74,158,255,.1);color:var(--accent2);border-right:1px solid var(--border);}
+.exam-col-head.os{background:rgba(62,207,168,.08);color:var(--teal);border-right:1px solid var(--border);}
+.exam-field-row{display:grid;grid-template-columns:120px 1fr 1fr;border-bottom:1px solid var(--border);}
+.exam-field-row:last-child{border-bottom:none;}
+.exam-field-label{padding:7px 10px;font-size:10px;color:var(--text3);background:rgba(0,0,0,.1);border-right:1px solid var(--border);display:flex;align-items:center;}
+.exam-field-label.required-missing{background:rgba(232,97,90,.12);color:var(--coral);}
+.exam-cell{padding:5px 8px;border-right:1px solid var(--border);}
+.exam-cell:last-child{border-right:none;}
+.exam-cell input,.exam-cell select{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--sans);font-size:11px;outline:none;}
+.exam-cell input::placeholder{color:var(--text3);}
+.exam-cell input.missing{background:rgba(232,97,90,.08);}
+.exam-cell.required-missing{background:rgba(232,97,90,.06);}
+
+/* CATARACT GRADING */
+.cat-grade-row{display:flex;gap:4px;flex-wrap:wrap;padding:4px 0;}
+.cat-btn{padding:2px 7px;border-radius:6px;font-size:9px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .15s;white-space:nowrap;}
+.cat-btn:hover{border-color:var(--accent);color:var(--accent2);}
+.cat-btn.sel{background:rgba(74,158,255,.25);border-color:var(--accent);color:var(--accent2);}
+
+/* RECORDING / AI */
+.ai-panel{border-left:1px solid var(--border);background:var(--navy2);display:flex;flex-direction:column;overflow:hidden;}
+.ai-panel-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ai-panel-title{font-size:11px;font-weight:600;color:var(--text2);}
+.recording-indicator{display:flex;align-items:center;gap:6px;}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.waveform{display:flex;align-items:center;gap:2px;height:16px;}
+.wave-bar{width:3px;border-radius:2px;background:var(--teal);animation:wave .8s ease-in-out infinite;}
+.wave-bar:nth-child(2){animation-delay:.1s}.wave-bar:nth-child(3){animation-delay:.2s}.wave-bar:nth-child(4){animation-delay:.3s}.wave-bar:nth-child(5){animation-delay:.4s}
+@keyframes wave{0%,100%{height:3px}50%{height:14px}}
+.ai-scroll{overflow-y:auto;flex:1;padding:12px;}
+.ai-block{margin-bottom:12px;}
+.ai-block-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.ai-transcript{font-size:11px;color:var(--text2);line-height:1.6;font-style:italic;background:rgba(0,0,0,.15);border-radius:6px;padding:8px 10px;}
+.ai-suggestion{background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:9px 11px;margin-bottom:8px;}
+.ai-suggestion-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+.ai-suggestion-text{font-size:11px;color:var(--text2);line-height:1.5;}
+.ai-suggestion.teal{background:rgba(62,207,168,.07);border-color:rgba(62,207,168,.25);}
+.ai-suggestion.teal .ai-suggestion-label{color:var(--teal);}
+.ai-suggestion.amber{background:rgba(240,168,58,.07);border-color:rgba(240,168,58,.25);}
+.ai-suggestion.amber .ai-suggestion-label{color:var(--amber);}
+.ai-suggestion.coral{background:rgba(232,97,90,.1);border-color:rgba(232,97,90,.3);}
+.ai-suggestion.coral .ai-suggestion-label{color:var(--coral);}
+.lang-indicator{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3);margin-bottom:8px;}
+.lang-flag{font-size:12px;}
+.he-text{direction:rtl;text-align:right;font-size:11px;color:var(--text2);line-height:1.7;background:rgba(0,0,0,.1);border-radius:6px;padding:8px 10px;}
+
+/* DRAWING TOOLS PANEL — collapsible */
+.draw-panel{border-left:1px solid var(--border);background:var(--navy2);display:flex;flex-direction:column;overflow:hidden;transition:all .25s ease;}
+.draw-panel.collapsed{--draw-col:36px;}
+.draw-panel-head{padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.draw-panel.collapsed .draw-panel-head{padding:10px 0;border-bottom:none;display:flex;justify-content:center;}
+.draw-panel.collapsed .draw-panel-title{display:none;}
+.draw-panel.collapsed .draw-tabs{display:none;}
+.draw-panel.collapsed .draw-area{display:none;}
+.draw-collapsed-hint{display:none;flex-direction:column;align-items:center;gap:8px;padding:12px 0;cursor:pointer;}
+.draw-panel.collapsed .draw-collapsed-hint{display:flex;}
+.draw-panel.collapsed .draw-toggle-btn{transform:rotate(180deg);}
+.draw-panel-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;}
+.draw-tabs{display:flex;gap:0;background:var(--navy3);border-radius:8px;padding:2px;overflow:hidden;}
+.draw-tab{flex:1;padding:5px 4px;font-size:10px;font-weight:500;cursor:pointer;color:var(--text3);border-radius:6px;text-align:center;transition:all .15s;}
+.draw-tab.active{background:var(--navy2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.draw-area{flex:1;overflow-y:auto;padding:10px;}
+.no-draws-state{padding:20px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.no-draws-state .nds-icon{font-size:28px;opacity:.25;}
+.no-draws-state .nds-text{font-size:10px;color:var(--text3);line-height:1.5;}
+.canvas-wrap{position:relative;border:1px solid var(--border2);border-radius:8px;overflow:hidden;background:#0d1a2e;margin-bottom:10px;}
+.draw-canvas{display:block;cursor:crosshair;}
+.canvas-label{font-size:9px;color:var(--text3);text-align:center;padding:3px;background:var(--navy3);letter-spacing:.5px;}
+.color-palette{display:flex;gap:5px;flex-wrap:wrap;padding:6px 0;}
+.color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;}
+.color-swatch.selected{border-color:#fff;transform:scale(1.2);}
+.brush-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.brush-size{-webkit-appearance:none;height:3px;border-radius:2px;background:var(--border2);outline:none;cursor:pointer;flex:1;}
+.draw-toolbar{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.tool-btn{padding:4px 8px;border-radius:6px;font-size:10px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .15s;}
+.tool-btn.active{background:var(--navy3);color:var(--text);border-color:var(--accent);}
+
+/* DRUG SAFETY */
+.drug-flag{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:11px;}
+.drug-flag-danger{background:rgba(232,97,90,.12);border:1px solid rgba(232,97,90,.3);color:#ffa09a;}
+.drug-flag-warn{background:rgba(240,168,58,.1);border:1px solid rgba(240,168,58,.25);color:#f4c06a;}
+.dose-calc{background:rgba(78,201,138,.08);border:1px solid rgba(78,201,138,.25);border-radius:8px;padding:10px 12px;margin-top:8px;}
+.dose-calc-title{font-size:10px;font-weight:600;color:var(--green);margin-bottom:6px;letter-spacing:.5px;}
+.dose-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:3px 0;border-bottom:1px solid rgba(78,201,138,.1);}
+.dose-row:last-child{border:none;font-weight:600;color:var(--text);}
+
+/* MODALS */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(4px);}
+.modal{background:var(--navy2);border:1px solid var(--border2);border-radius:14px;padding:22px;width:500px;max-width:92vw;max-height:80vh;overflow-y:auto;}
+.modal-title{font-family:var(--serif);font-size:18px;margin-bottom:16px;color:var(--text);}
+.modal-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;display:block;}
+.modal-input{width:100%;background:var(--navy3);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;margin-bottom:12px;}
+.modal-input:focus{border-color:var(--accent);}
+textarea.modal-input{resize:vertical;line-height:1.55;}
+.modal-row{display:flex;gap:8px;margin-top:6px;}
+.intake-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.photo-popup{background:var(--navy2);border:1px solid var(--border2);border-radius:14px;padding:16px;width:600px;max-width:92vw;}
+.photo-popup-img{width:100%;aspect-ratio:4/3;background:var(--navy3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:80px;margin-bottom:12px;}
+.photo-popup-meta{display:flex;gap:12px;flex-wrap:wrap;}
+.photo-popup-tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">🔬 Consult — <span>Oreo · Border Collie · Visit 3</span></div>
+  <button class="btn btn-coral" id="rec-btn" onclick="toggleRec()">🎙 Start recording</button>
+  <button class="btn btn-green" onclick="document.getElementById('intake-modal').style.display='flex'">📋 Send intake form</button>
+  <button class="btn btn-amber" onclick="document.getElementById('ref-doc-modal').style.display='flex'">📄 Summarise ref. docs</button>
+  <button class="btn btn-primary">📄 Generate report</button>
+  <div class="lang-toggle" style="margin-left:4px">
+    <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+    <button class="lang-btn" onclick="setLang('he',this)">עב</button>
+  </div>
+  <button class="btn btn-ghost" style="margin-left:auto">💾 Save</button>
+</div>
+
+<!-- ALERT BANNERS -->
+<div class="alert-bar">
+  <div class="alert alert-red"><span class="alert-icon">⚠️</span><strong>DRUG ALERT:</strong> Oreo — Known reaction to Tobramycin (vomiting, 2023). Avoid aminoglycosides.</div>
+  <div class="alert alert-amber"><span class="alert-icon">🫀</span><strong>SYSTEMIC FLAG:</strong> Mild mitral valve disease (cardiologist 2024) — caution with systemic medications & anaesthesia.</div>
+  <div class="alert alert-amber"><span class="alert-icon">🧬</span><strong>GENETIC FLAG:</strong> PRA suspected (prev. visit) · Genetic panel pending</div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- PHOTO SIDEBAR — collapses when no photos -->
+  <div class="photo-sidebar" id="consult-photo-sidebar">
+    <div class="photo-sidebar-head">
+      <span class="photo-sidebar-title">📸 Photos</span>
+      <div style="display:flex;gap:4px;align-items:center;" class="photo-import-btn">
+        <button class="btn btn-ghost" style="padding:3px 8px;font-size:10px">＋</button>
+        <button class="btn btn-ghost photo-toggle-btn" style="padding:3px 7px;font-size:12px;" onclick="toggleConsultPhotos()" title="Collapse">‹</button>
+      </div>
+      <div class="sidebar-collapsed-hint" onclick="toggleConsultPhotos()">
+        <span style="font-size:15px;opacity:.35;">📸</span>
+        <span style="font-size:9px;color:var(--text3);writing-mode:vertical-rl;letter-spacing:1px;">Photos</span>
+      </div>
+    </div>
+    <div class="photo-scroll">
+      <div class="visit-divider">Visit 3 · Today</div>
+      <div class="photo-thumb-wrap selected" onclick="openPhoto('Fundus OD','👁','Today 09:14','OD','Fundus','Today — visit 3')">
+        <div class="photo-cat-tag">Fundus</div><div class="photo-img">👁</div>
+        <div class="photo-label"><span class="photo-label-date">09:14 today</span><span class="photo-label-eye eye-od">OD</span></div>
+      </div>
+      <div class="photo-thumb-wrap" onclick="openPhoto('Lens OS','🔬','Today 09:15','OS','Lens','Today — visit 3')">
+        <div class="photo-cat-tag">Lens</div><div class="photo-img">🔬</div>
+        <div class="photo-label"><span class="photo-label-date">09:15 today</span><span class="photo-label-eye eye-os">OS</span></div>
+      </div>
+      <div class="photo-thumb-wrap" onclick="openPhoto('Cornea OD','🌑','Today 09:17','OD','Cornea','Today — visit 3')">
+        <div class="photo-cat-tag">Cornea</div><div class="photo-img">🌑</div>
+        <div class="photo-label"><span class="photo-label-date">09:17 today</span><span class="photo-label-eye eye-od">OD</span></div>
+      </div>
+      <div class="visit-divider">Visit 2 · 14 Jan 2026</div>
+      <div class="photo-thumb-wrap" onclick="openPhoto('Fundus OD','🔭','14 Jan 09:40','OD','Fundus','Visit 2')">
+        <div class="photo-cat-tag">Fundus</div><div class="photo-img">🔭</div>
+        <div class="photo-label"><span class="photo-label-date">14 Jan</span><span class="photo-label-eye eye-od">OD</span></div>
+      </div>
+      <div class="photo-thumb-wrap" onclick="openPhoto('Lens OS','🟠','14 Jan 09:42','OS','Lens','Visit 2')">
+        <div class="photo-cat-tag">Lens</div><div class="photo-img">🟠</div>
+        <div class="photo-label"><span class="photo-label-date">14 Jan</span><span class="photo-label-eye eye-os">OS</span></div>
+      </div>
+      <div class="visit-divider">Visit 1 · 10 Dec 2025</div>
+      <div class="photo-thumb-wrap" onclick="openPhoto('Eyelid OD','👁','10 Dec 10:05','OD','Eyelid','Visit 1')">
+        <div class="photo-cat-tag">Eyelid</div><div class="photo-img">👁</div>
+        <div class="photo-label"><span class="photo-label-date">10 Dec</span><span class="photo-label-eye eye-od">OD</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSULT MAIN -->
+  <div class="consult-main">
+    <!-- Visit history summary -->
+    <div class="history-banner">
+      <div class="history-banner-title">🤖 AI — previous visit summary</div>
+      <div class="visit-pills">
+        <div class="visit-pill"><div class="visit-pill-date">10 Dec 2025</div><div class="visit-pill-dx">Initial — Bilateral cataract gr. I–II</div></div>
+        <div class="visit-pill"><div class="visit-pill-date">14 Jan 2026</div><div class="visit-pill-dx">F/U — Cataract progressed OS gr. III, PRA suspected</div></div>
+        <div class="visit-pill" style="border-color:var(--accent);background:rgba(74,158,255,.08)"><div class="visit-pill-date" style="color:var(--accent2)">24 Mar 2026 ←</div><div class="visit-pill-dx">Current visit</div></div>
+      </div>
+      <div class="ai-summary-box">
+        <strong>AI summary:</strong> Oreo has been seen twice previously. On first presentation (Dec 2025) bilateral hereditary cataracts were graded OD I, OS II. On follow-up (Jan 2026) OD progressed to grade II and OS to grade III. IOP was stable both visits (OD 17–18, OS 15–16 mmHg). STT WNL both visits. Fundus changes consistent with PRA noted Jan 2026 — genetic panel submitted but results not yet returned. Dorzolamide/Timolol OD started Jan 2026, compliance reported as good by owner.
+      </div>
+    </div>
+
+    <!-- Patient card -->
+    <div class="patient-card">
+      <div class="patient-avatar">🐕</div>
+      <div class="patient-info">
+        <div class="patient-name-lg">Oreo</div>
+        <div class="patient-meta-row">
+          <span class="meta-item"><strong>Border Collie</strong></span>
+          <span class="meta-item"><strong>Age</strong> 4y</span>
+          <span class="meta-item"><strong>Sex</strong> M (N)</span>
+          <span class="meta-item"><strong>Owner</strong> Chen, Wei</span>
+          <span class="meta-item"><strong>Ref.</strong> Dr. Park</span>
+          <span class="meta-item" style="font-family:var(--mono)">#VO-2024-0081</span>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('en',this)">🇬🇧 EN</button>
+        <button class="lang-btn" onclick="setLang('he',this)">🇮🇱 עב</button>
+      </div>
+    </div>
+
+    <div style="padding:0 18px 8px;">
+
+    <!-- Ophthalmic Exam -->
+    <div class="exam-section">
+      <div class="exam-head">
+        <div class="exam-head-title"><span style="color:var(--teal)">●</span> Ophthalmic examination <span style="font-size:9px;color:var(--coral);font-weight:400;font-style:italic">Red = required, unfilled</span></div>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px">🎙 AI fill from audio</button>
+      </div>
+      <div class="exam-2col" style="background:var(--navy3);border-bottom:1px solid var(--border)">
+        <div style="padding:6px 10px;font-size:9px;color:var(--text3)">Parameter</div>
+        <div class="exam-col-head od">OD — Right eye</div>
+        <div class="exam-col-head os" style="border-right:none">OS — Left eye</div>
+      </div>
+      <div id="exam-rows"></div>
+    </div>
+
+    <!-- CATARACT GRADING -->
+    <div class="exam-section">
+      <div class="exam-head">
+        <div class="exam-head-title">💎 Cataract grading</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)">
+        <div style="padding:10px 12px;border-right:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--accent2);font-weight:600;margin-bottom:6px">OD — Right eye</div>
+          <div class="cat-grade-row" id="cat-od">
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Incipient</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Early immature</button>
+            <button class="cat-btn sel" onclick="selectCat(this,'cat-od')">Intermed. immature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Late immature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Mature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Hypermature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Late hypermature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-od')">Morgagnian</button>
+          </div>
+        </div>
+        <div style="padding:10px 12px">
+          <div style="font-size:10px;color:var(--teal);font-weight:600;margin-bottom:6px">OS — Left eye</div>
+          <div class="cat-grade-row" id="cat-os">
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Incipient</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Early immature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Intermed. immature</button>
+            <button class="cat-btn sel" onclick="selectCat(this,'cat-os')">Late immature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Mature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Hypermature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Late hypermature</button>
+            <button class="cat-btn" onclick="selectCat(this,'cat-os')">Morgagnian</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRUG SAFETY -->
+    <div class="exam-section" style="margin-bottom:18px">
+      <div class="exam-head"><div class="exam-head-title">💊 Current medications &amp; safety</div><button class="btn btn-amber" style="font-size:10px;padding:4px 8px">＋ Add med</button></div>
+      <div style="padding:12px">
+        <div class="drug-flag drug-flag-danger">⚠️ <div><strong>CONTRAINDICATION:</strong> Tobramycin — known adverse reaction (vomiting, 2023). Do not prescribe any aminoglycoside.</div></div>
+        <div class="drug-flag drug-flag-warn">🫀 <div><strong>CARDIAC CAUTION:</strong> Mitral valve disease — avoid systemic NSAIDs, use topical routes where possible. Caution with pre-anaesthetic protocols.</div></div>
+        <div class="dose-calc">
+          <div class="dose-calc-title">📐 Plumb's / BSAVA dose calculator · Dorzolamide/Timolol OD BID</div>
+          <div class="dose-row"><span>Patient weight</span><span>18 kg</span></div>
+          <div class="dose-row"><span>Dose</span><span>1 drop OD BID</span></div>
+          <div class="dose-row"><span>Next revisit</span><span>4 weeks (28 days)</span></div>
+          <div class="dose-row"><span>Applications</span><span>56 drops total</span></div>
+          <div class="dose-row"><span>Bottle (5 mL = ~100 drops)</span><span>✅ 1 bottle sufficient</span></div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- end padding wrapper -->
+  </div>
+
+  <!-- AI PANEL (right) -->
+  <div class="ai-panel">
+    <div class="ai-panel-head">
+      <div>
+        <div class="ai-panel-title">🤖 AI assistant</div>
+        <div id="lang-indicator" class="lang-indicator"><span class="lang-flag">🇬🇧</span> Recording in English</div>
+      </div>
+      <div class="recording-indicator" id="rec-indicator" style="display:none">
+        <div class="rec-dot"></div>
+        <div class="waveform"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+      </div>
+    </div>
+    <div class="ai-scroll">
+      <div class="ai-block">
+        <div class="ai-block-label">Live transcription</div>
+        <div class="ai-transcript">"…IOP today OD eighteen, OS sixteen — stable. Menace response present OD, reduced OS. Fundus — I'm seeing diffuse tapetal hyporeflectivity extending centrally now, more pronounced than January. Vessel attenuation bilateral. Cataract OS — I'd grade this late immature now compared to intermediate last visit…"</div>
+      </div>
+      <div class="ai-block" id="he-block" style="display:none">
+        <div class="ai-block-label">תמלול בעברית</div>
+        <div class="he-text">"…לחץ תוך עיני: עין ימין שמונה עשרה, עין שמאל שש עשרה — יציב. תגובת מנס: קיימת בעין ימין, מופחתת בעין שמאל. קרקעית עין — אני רואה היפורפלקטיביות של שטיח הקרקעית הנמשכת מרכזית, בולטת יותר מינואר…"</div>
+      </div>
+      <div class="ai-suggestion">
+        <div class="ai-suggestion-label">AI → exam fields (auto-filled)</div>
+        <div class="ai-suggestion-text">Detected and filled: IOP OD 18, OS 16 · Menace OD present, OS reduced · Fundus both eyes updated · Cataract OS upgraded to late immature.</div>
+      </div>
+      <div class="ai-suggestion teal">
+        <div class="ai-suggestion-label">Knowledge base match</div>
+        <div class="ai-suggestion-text">Central tapetal hyporeflectivity progression from peripheral in PRA-rcd3 typically indicates late rod-dominated degeneration stage. ERG urgency elevated.</div>
+      </div>
+      <div class="ai-suggestion amber">
+        <div class="ai-suggestion-label">AI differential suggestion</div>
+        <div class="ai-suggestion-text">Progressive bilateral fundus changes + advancing cataract: consider ruling out systemic hypertension (BP check today?), given cardiac history.</div>
+      </div>
+      <div class="ai-suggestion coral">
+        <div class="ai-suggestion-label">Drug safety check</div>
+        <div class="ai-suggestion-text">Dorzolamide/Timolol: safe — cardiac monitoring advised. AVOID aminoglycosides (Tobramycin allergy on file). Systemic NSAIDs contraindicated (MVD).</div>
+      </div>
+      <div style="margin-top:10px;font-size:10px;color:var(--text3);line-height:1.6;padding:8px 10px;background:rgba(0,0,0,.15);border-radius:6px;">
+        🔒 <strong style="color:var(--text2)">Privacy:</strong> Audio processed on-device. Client data anonymised before any cloud AI call. No identifiable data sent externally. AI-assisted report — review before sending.
+      </div>
+    </div>
+    <div style="padding:10px 12px;border-top:1px solid var(--border)">
+      <button class="btn btn-coral" id="rec-btn2" style="width:100%;justify-content:center" onclick="toggleRec()">🎙 Start AI recording</button>
+    </div>
+  </div>
+
+  <!-- DRAWING TOOLS — collapses when no drawings -->
+  <div class="draw-panel" id="consult-draw-panel">
+    <div class="draw-panel-head">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="draw-panel-title" style="margin-bottom:0;">✏️ Drawing tools</div>
+        <button class="btn btn-ghost draw-toggle-btn" style="padding:3px 7px;font-size:12px;" onclick="toggleDrawPanel()" title="Collapse">›</button>
+      </div>
+      <div class="draw-collapsed-hint" onclick="toggleDrawPanel()">
+        <span style="font-size:15px;opacity:.35;">✏️</span>
+        <span style="font-size:9px;color:var(--text3);writing-mode:vertical-rl;letter-spacing:1px;">Draw</span>
+      </div>
+      <div class="draw-tabs">
+        <div class="draw-tab active" onclick="switchDrawTab('lens',this)">Lens</div>
+        <div class="draw-tab" onclick="switchDrawTab('fundus',this)">Fundus</div>
+        <div class="draw-tab" onclick="switchDrawTab('eyelid',this)">Eyelid</div>
+      </div>
+    </div>
+    <div class="draw-area">
+      <div id="draw-lens">
+        <div style="font-size:9px;color:var(--text3);margin-bottom:6px;letter-spacing:.5px">Mark lens opacities — click and drag to draw</div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OD · Anterior view</div>
+          <canvas class="draw-canvas" id="canvas-lens-od-ant" width="238" height="180"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OD · Sagittal view</div>
+          <canvas class="draw-canvas" id="canvas-lens-od-sag" width="238" height="120"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OS · Anterior view</div>
+          <canvas class="draw-canvas" id="canvas-lens-os-ant" width="238" height="180"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OS · Sagittal view</div>
+          <canvas class="draw-canvas" id="canvas-lens-os-sag" width="238" height="120"></canvas>
+        </div>
+      </div>
+      <div id="draw-fundus" style="display:none">
+        <div style="font-size:9px;color:var(--text3);margin-bottom:6px">Draw fundus abnormalities with colour</div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OD · Fundus</div>
+          <canvas class="draw-canvas" id="canvas-fundus-od" width="238" height="220"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OS · Fundus</div>
+          <canvas class="draw-canvas" id="canvas-fundus-os" width="238" height="220"></canvas>
+        </div>
+      </div>
+      <div id="draw-eyelid" style="display:none">
+        <div style="font-size:9px;color:var(--text3);margin-bottom:6px">Draw eyelid masses, distichiasis, entropion</div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OD · Eyelid</div>
+          <canvas class="draw-canvas" id="canvas-eyelid-od" width="238" height="160"></canvas>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-label">OS · Eyelid</div>
+          <canvas class="draw-canvas" id="canvas-eyelid-os" width="238" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- TOOLS -->
+      <div style="position:sticky;bottom:0;background:var(--navy2);padding:8px 0;border-top:1px solid var(--border);margin-top:8px;">
+        <div class="draw-toolbar">
+          <button class="tool-btn active" id="tool-pen" onclick="setTool('pen')">✏️ Pen</button>
+          <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')">⌫ Erase</button>
+          <button class="tool-btn" id="tool-circle" onclick="setTool('circle')">○ Circle</button>
+          <button class="tool-btn" onclick="clearCurrentCanvas()">🗑 Clear</button>
+        </div>
+        <div class="brush-row">
+          <span style="font-size:10px;color:var(--text3)">Size</span>
+          <input type="range" class="brush-size" id="brush-size" min="1" max="20" value="4">
+          <span style="font-size:10px;color:var(--text3)" id="size-label">4px</span>
+        </div>
+        <div class="color-palette" id="palette">
+          <div class="color-swatch selected" style="background:#fff" onclick="setColor('#fff',this)"></div>
+          <div class="color-swatch" style="background:#E8615A" onclick="setColor('#E8615A',this)"></div>
+          <div class="color-swatch" style="background:#F0A83A" onclick="setColor('#F0A83A',this)"></div>
+          <div class="color-swatch" style="background:#4EC98A" onclick="setColor('#4EC98A',this)"></div>
+          <div class="color-swatch" style="background:#4A9EFF" onclick="setColor('#4A9EFF',this)"></div>
+          <div class="color-swatch" style="background:#C084FC" onclick="setColor('#C084FC',this)"></div>
+          <div class="color-swatch" style="background:#F97316" onclick="setColor('#F97316',this)"></div>
+          <div class="color-swatch" style="background:#94a3b8" onclick="setColor('#94a3b8',this)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end workspace -->
+
+<!-- PHOTO POPUP MODAL -->
+<div class="modal-overlay" id="photo-modal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="photo-popup">
+    <div class="photo-popup-img" id="popup-img">👁</div>
+    <div class="photo-popup-meta">
+      <span class="photo-popup-tag" id="popup-eye" style="background:rgba(74,158,255,.2);color:var(--accent2)">OD</span>
+      <span class="photo-popup-tag" id="popup-cat" style="background:rgba(62,207,168,.15);color:var(--teal)">Fundus</span>
+      <span id="popup-date" style="font-size:11px;color:var(--text3);align-self:center">09:14 today</span>
+      <span id="popup-visit" style="font-size:11px;color:var(--text3);align-self:center">Visit 3</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-ghost" style="flex:1">◀ Previous</button>
+      <button class="btn btn-ghost" style="flex:1">Next ▶</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('photo-modal').style.display='none'">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- INTAKE FORM MODAL -->
+<div class="modal-overlay" id="intake-modal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">📋 Send owner intake form</div>
+    <div style="background:rgba(78,201,138,.08);border:1px solid rgba(78,201,138,.2);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:var(--text2)">Owner fills this online before the visit. Responses auto-fill the patient file, saving consultation time.</div>
+    <label class="modal-label">Send to</label>
+    <input class="modal-input" value="wei.chen@email.com">
+    <label class="modal-label">Fields to include in form</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;font-size:11px;color:var(--text2)">
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Chief complaint</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Duration of symptoms</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Current medications</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Known allergies / reactions</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Systemic conditions</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--teal)"> Diet / supplements</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox"> Breeding history</label>
+      <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox"> Travel history</label>
+    </div>
+    <label class="modal-label">Language</label>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn btn-ghost" style="font-size:11px">🇬🇧 English</button>
+      <button class="btn btn-teal" style="font-size:11px">🇮🇱 עברית</button>
+      <button class="btn btn-ghost" style="font-size:11px">Both</button>
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-primary" style="flex:1" onclick="document.getElementById('intake-modal').style.display='none'">✉️ Send form link</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('intake-modal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- REF DOC SUMMARISER -->
+<div class="modal-overlay" id="ref-doc-modal" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">📄 Summarise referring documents</div>
+    <div style="border:2px dashed var(--border2);border-radius:10px;padding:24px;text-align:center;cursor:pointer;margin-bottom:14px">
+      <div style="font-size:28px;opacity:.4;margin-bottom:8px">📁</div>
+      <div style="font-size:12px;color:var(--text3)">Drop PDF(s) here — blood results, ultrasound, referring letter</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">AI will extract history, diagnoses, medications, lab values</div>
+    </div>
+    <div style="background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:12px;margin-bottom:14px">
+      <div style="font-size:10px;color:var(--accent);font-weight:600;letter-spacing:.5px;margin-bottom:6px">AI EXTRACTED — Dr. Park referral letter (uploaded)</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6"><strong style="color:var(--text)">History:</strong> Presented for cataract evaluation. 3 months progressive vision loss bilaterally, worse in low light.<br><strong style="color:var(--text)">Meds:</strong> Dorzolamide/Timolol OD (since Jan 2026). No systemic meds.<br><strong style="color:var(--text)">Labs:</strong> CBC/Biochem Jan 2026 — all WNL. ALT 42 U/L (ref 10–100). Creatinine 82 µmol/L (WNL).<br><strong style="color:var(--text)">Cardiac:</strong> Mild MVD — cardiologist assessment Dec 2024, currently not medicated.</div>
+    </div>
+    <button class="btn btn-teal" style="width:100%;justify-content:center" onclick="document.getElementById('ref-doc-modal').style.display='none'">✅ Import to patient file</button>
+  </div>
+</div>
+
+<script>
+// EXAM ROWS
+// required: flagged red if empty in consult. optional: flagged amber if empty, never shown in report if empty.
+// type: 'standard' | 'optional' | 'grade' | 'vision-extra'
+const examRows = [
+  // ── VISION ASSESSMENT ──
+  {label:'Vision / menace',odLabel:'Vision / menace',osLabel:'Vision / menace',od:'Present',os:'Reduced',required:true,section:'Vision'},
+  {label:'Obstacle course — bright',od:'',os:'',required:false,optional:true,section:'Vision'},
+  {label:'Obstacle course — dim',od:'',os:'',required:false,optional:true,section:'Vision'},
+  {label:'Cotton ball drop test',od:'',os:'',required:false,optional:true,section:'Vision'},
+  {label:'Visual placing response',od:'',os:'',required:false,optional:true,section:'Vision'},
+  // ── PLR ──
+  {label:'PLR — direct',od:'Normal',os:'Slow',required:true,section:'PLR'},
+  {label:'PLR indirect',odLabel:'PLR indirect (L→R)',osLabel:'PLR indirect (R→L)',od:'Normal',os:'Normal',required:true,section:'PLR'},
+  {label:'Dazzle reflex',od:'Present',os:'Reduced',required:false,optional:true,section:'PLR'},
+  // ── ANTERIOR SEGMENT ──
+  {label:'Eyelids / adnexa',od:'WNL',os:'WNL',required:true,section:'Anterior'},
+  {label:'Conjunctiva',od:'Mild hyperaemia',os:'WNL',required:true,section:'Anterior'},
+  {label:'Corneal sensitivity (Cochet-Bonnet)',od:'',os:'',required:false,optional:true,section:'Anterior'},
+  {label:'Cornea',od:'Clear',os:'Clear',required:true,section:'Anterior'},
+  {label:'Flare (0–4)',od:'0',os:'0',required:false,optional:true,section:'Anterior'},
+  {label:'Anterior chamber',od:'Deep, clear',os:'Deep, clear',required:true,section:'Anterior'},
+  {label:'Iris / pupil',od:'Normal',os:'Mydriasis',required:true,section:'Anterior'},
+  // ── LENS ──
+  {label:'Lens',od:'Post. subcaps. gr. II',os:'Late immature cataract',required:true,section:'Lens'},
+  // ── POSTERIOR SEGMENT ──
+  {label:'Vitreous',od:'Clear',os:'Vitreous degen.',required:false,optional:true,section:'Posterior'},
+  {label:'Fundus',od:'Periph. hyporeflectivity',os:'Diffuse hyporeflectivity',required:true,section:'Posterior'},
+  // ── MEASUREMENTS ──
+  {label:'IOP (mmHg)',od:'18',os:'16',required:true,section:'Measurements'},
+  {label:'STT (mm/min)',od:'22',os:'19',required:true,section:'Measurements'},
+  {label:'TFBUT (sec, normal >10)',od:'11',os:'9',required:false,optional:true,section:'Measurements'},
+  {label:'Fluorescein staining',od:'Negative',os:'Negative',required:true,section:'Measurements'},
+  {label:'PFS grade (0–3)',od:'1',os:'0',required:false,optional:true,section:'Measurements'},
+  {label:'Ulcer depth (%)',od:'N/A',os:'N/A',required:false,optional:true,section:'Measurements'},
+  // ── GONIOSCOPY (optional) ──
+  {label:'Gonioscopy',od:'',os:'',required:false,optional:true,gonio:true,section:'Gonioscopy'},
+];
+
+const sectionOrder = ['Vision','PLR','Anterior','Lens','Posterior','Measurements','Gonioscopy'];
+const sectionLabels = {
+  Vision:'Vision assessment', PLR:'Pupillary light reflexes',
+  Anterior:'Anterior segment', Lens:'Lens', Posterior:'Posterior segment',
+  Measurements:'Measurements & diagnostics', Gonioscopy:'Gonioscopy'
+};
+
+function buildExam(){
+  const c=document.getElementById('exam-rows');
+  let html='';
+  let lastSection='';
+  examRows.forEach(r=>{
+    if(r.section!==lastSection){
+      html+=`<div style="grid-column:1/-1;padding:5px 12px 3px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);background:rgba(0,0,0,.15);border-bottom:1px solid var(--border);">${sectionLabels[r.section]}</div>`;
+      lastSection=r.section;
+    }
+    const odEmpty = r.od==='' || r.od===undefined;
+    const osEmpty = r.os==='' || r.os===undefined;
+    const bothEmpty = odEmpty && osEmpty;
+    const requiredMiss = r.required && odEmpty;
+    const optionalEmpty = r.optional && bothEmpty;
+
+    // Optional empty rows shown with amber tint and "not done" placeholder
+    const rowStyle = requiredMiss ? 'background:rgba(232,97,90,.06);' : optionalEmpty ? 'background:rgba(240,168,58,.04);' : '';
+    const labelStyle = requiredMiss ? 'color:var(--coral);' : optionalEmpty ? 'color:var(--amber);opacity:.8;' : 'color:var(--text3);';
+    const labelSuffix = r.required ? '<span style="color:var(--coral);margin-left:2px;">*</span>' : r.optional ? '<span style="font-size:8px;color:var(--text3);margin-left:4px;font-style:italic;">opt</span>' : '';
+    const odLabel = r.odLabel || r.label;
+    const osLabel = r.osLabel || r.label;
+    const placeholder = r.required ? 'Required' : 'Not done';
+    const cellStyle = requiredMiss ? 'background:rgba(232,97,90,.08);' : '';
+
+    if(r.gonio){
+      // Gonioscopy gets grade buttons instead of free text
+      const grades = ['Open','Mild','Moderate','Severe'];
+      const makeGonioBtns = (eye) => grades.map(g=>
+        `<button onclick="selectGonio('${eye}','${g}',this)" style="padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);transition:all .15s;font-family:var(--sans);" class="gonio-btn-${eye}">${g}</button>`
+      ).join(' ');
+      html+=`<div class="exam-field-row" style="${rowStyle}">
+        <div class="exam-field-label" style="${labelStyle}font-size:10px;padding:7px 10px;">${r.label}${labelSuffix}<div style="font-size:9px;color:var(--text3);margin-top:2px;font-style:italic;">Open · Mild · Moderate · Severe</div></div>
+        <div class="exam-cell" style="padding:6px 8px;${cellStyle}"><div style="display:flex;gap:4px;flex-wrap:wrap;">${makeGonioBtns('od')}</div></div>
+        <div class="exam-cell" style="padding:6px 8px;"><div style="display:flex;gap:4px;flex-wrap:wrap;">${makeGonioBtns('os')}</div></div>
+      </div>`;
+    } else {
+      const odLabelHtml = r.odLabel ? `<span style="font-size:9px;color:var(--accent2);display:block;">${odLabel}</span>` : '';
+      const osLabelHtml = r.osLabel ? `<span style="font-size:9px;color:var(--teal);display:block;">${osLabel}</span>` : '';
+      html+=`<div class="exam-field-row" style="${rowStyle}">
+        <div class="exam-field-label" style="${labelStyle}">${r.odLabel?'':r.label}${labelSuffix}${odLabelHtml}</div>
+        <div class="exam-cell" style="${cellStyle}"><input value="${r.od}" placeholder="${placeholder}" style="color:${odEmpty&&r.required?'var(--coral)':'var(--text)'};"></div>
+        <div class="exam-cell"><input value="${r.os}" placeholder="${placeholder}" style="color:${osEmpty&&r.required?'var(--coral)':'var(--text)'};"></div>
+      </div>`;
+    }
+  });
+  c.innerHTML=html;
+  // Attach live input listeners to clear red on entry
+  c.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      if(inp.value) inp.style.color='var(--text)';
+    });
+  });
+}
+buildExam();
+
+function selectGonio(eye, grade, btn){
+  document.querySelectorAll('.gonio-btn-'+eye).forEach(b=>{
+    b.style.background='transparent'; b.style.color='var(--text3)'; b.style.borderColor='var(--border2)';
+  });
+  btn.style.background=eye==='od'?'rgba(74,158,255,.2)':'rgba(62,207,168,.15)';
+  btn.style.color=eye==='od'?'var(--accent2)':'var(--teal)';
+  btn.style.borderColor=eye==='od'?'var(--accent)':'var(--teal)';
+}
+
+
+// CATARACT
+function selectCat(btn,grp){document.querySelectorAll('#'+grp+' .cat-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+
+// LANG TOGGLE
+function setLang(lang,btn){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('he-block').style.display=lang==='he'?'block':'none';
+  document.getElementById('lang-indicator').innerHTML=lang==='he'?'<span class="lang-flag">🇮🇱</span> Recording in Hebrew / English':'<span class="lang-flag">🇬🇧</span> Recording in English';
+  document.body.style.direction=lang==='he'?'rtl':'ltr';
+  document.body.style.direction='ltr';
+}
+
+// RECORDING
+let recOn=false;
+function toggleRec(){
+  recOn=!recOn;
+  ['rec-btn','rec-btn2'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(!b)return;
+    if(recOn){b.textContent='⏹ Stop recording';b.className='btn btn-ghost';b.style.background='rgba(232,97,90,.15)';b.style.color='var(--coral)';b.style.border='1px solid rgba(232,97,90,.4)';b.style.width=id==='rec-btn2'?'100%':'';}
+    else{b.textContent='🎙 Start recording';b.className=id==='rec-btn'?'btn btn-coral':'btn btn-coral';b.style.width=id==='rec-btn2'?'100%':'';}
+  });
+  document.getElementById('rec-indicator').style.display=recOn?'flex':'none';
+}
+
+// PHOTO POPUP
+function openPhoto(name,icon,date,eye,cat,visit){
+  document.getElementById('popup-img').textContent=icon;
+  document.getElementById('popup-eye').textContent=eye==='OD'?'OD — Right':'OS — Left';
+  document.getElementById('popup-eye').style.background=eye==='OD'?'rgba(74,158,255,.2)':'rgba(62,207,168,.15)';
+  document.getElementById('popup-eye').style.color=eye==='OD'?'var(--accent2)':'var(--teal)';
+  document.getElementById('popup-cat').textContent=cat;
+  document.getElementById('popup-date').textContent=date;
+  document.getElementById('popup-visit').textContent=visit;
+  document.getElementById('photo-modal').style.display='flex';
+}
+
+// CANVAS DRAWING
+let currentColor='#ffffff',currentTool='pen',currentBrushSize=4;
+let activeCanvases={};
+let drawing=false,lastX=0,lastY=0;
+
+function setupCanvas(id,bgShape){
+  const canvas=document.getElementById(id);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#0d1a2e';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // Draw template shape
+  ctx.strokeStyle='rgba(100,160,255,0.25)';
+  ctx.lineWidth=1;
+  if(bgShape==='circle'){
+    ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)/2-10,0,Math.PI*2);ctx.stroke();
+    // nucleus
+    ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)/4,0,Math.PI*2);ctx.stroke();
+  } else if(bgShape==='lens-sag'){
+    ctx.beginPath();ctx.ellipse(canvas.width/2,canvas.height/2,canvas.width/2-10,canvas.height/2-8,0,0,Math.PI*2);ctx.stroke();
+  } else if(bgShape==='fundus'){
+    ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)/2-8,0,Math.PI*2);ctx.stroke();
+    // optic disc
+    ctx.strokeStyle='rgba(240,168,58,0.4)';ctx.beginPath();ctx.arc(canvas.width/2+50,canvas.height/2,18,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='rgba(240,168,58,0.15)';ctx.fill();
+    ctx.fillStyle='rgba(100,160,255,0.2)';ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(100,160,255,0.25)';
+  } else if(bgShape==='eyelid'){
+    // upper and lower lid outline
+    ctx.beginPath();ctx.moveTo(20,canvas.height/2-30);ctx.bezierCurveTo(canvas.width/2,canvas.height/2-70,canvas.width-20,canvas.height/2-30,canvas.width-20,canvas.height/2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(20,canvas.height/2+30);ctx.bezierCurveTo(canvas.width/2,canvas.height/2+70,canvas.width-20,canvas.height/2+30,canvas.width-20,canvas.height/2);ctx.stroke();
+  }
+  activeCanvases[id]=ctx;
+  canvas.addEventListener('mousedown',e=>{drawing=true;[lastX,lastY]=getPos(canvas,e);if(currentTool==='circle'){startCircle=[lastX,lastY];}});
+  canvas.addEventListener('mousemove',e=>{if(!drawing)return;draw(ctx,canvas,e);});
+  canvas.addEventListener('mouseup',()=>{drawing=false;ctx.beginPath();});
+  canvas.addEventListener('mouseleave',()=>{drawing=false;ctx.beginPath();});
+  return ctx;
+}
+
+function getPos(canvas,e){const r=canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+let startCircle=null;
+function draw(ctx,canvas,e){
+  const[x,y]=getPos(canvas,e);
+  if(currentTool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,currentBrushSize*2,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';}
+  else if(currentTool==='pen'){ctx.globalCompositeOperation='source-over';ctx.strokeStyle=currentColor;ctx.lineWidth=currentBrushSize;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();}
+  [lastX,lastY]=[x,y];
+}
+function setColor(c,el){currentColor=c;document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));el.classList.add('selected');}
+function setTool(t){currentTool=t;['pen','eraser','circle'].forEach(id=>{const b=document.getElementById('tool-'+id);if(b)b.classList.toggle('active',id===t);});}
+document.getElementById('brush-size').addEventListener('input',function(){currentBrushSize=+this.value;document.getElementById('size-label').textContent=this.value+'px';});
+
+let currentDrawTab='lens';
+function switchDrawTab(tab,el){
+  currentDrawTab=tab;
+  document.querySelectorAll('.draw-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  ['lens','fundus','eyelid'].forEach(t=>{const el2=document.getElementById('draw-'+t);if(el2)el2.style.display=t===tab?'block':'none';});
+  initCanvasesForTab(tab);
+}
+function initCanvasesForTab(tab){
+  if(tab==='lens'){setupCanvas('canvas-lens-od-ant','circle');setupCanvas('canvas-lens-od-sag','lens-sag');setupCanvas('canvas-lens-os-ant','circle');setupCanvas('canvas-lens-os-sag','lens-sag');}
+  else if(tab==='fundus'){setupCanvas('canvas-fundus-od','fundus');setupCanvas('canvas-fundus-os','fundus');}
+  else if(tab==='eyelid'){setupCanvas('canvas-eyelid-od','eyelid');setupCanvas('canvas-eyelid-os','eyelid');}
+}
+function clearCurrentCanvas(){
+  const ids={lens:['canvas-lens-od-ant','canvas-lens-od-sag','canvas-lens-os-ant','canvas-lens-os-sag'],fundus:['canvas-fundus-od','canvas-fundus-os'],eyelid:['canvas-eyelid-od','canvas-eyelid-os']};
+  (ids[currentDrawTab]||[]).forEach(id=>{const c=document.getElementById(id);if(c){const ctx=c.getContext('2d');ctx.fillStyle='#0d1a2e';ctx.fillRect(0,0,c.width,c.height);}});
+  initCanvasesForTab(currentDrawTab);
+}
+// Init lens canvases on load
+setTimeout(()=>initCanvasesForTab('lens'),100);
+
+// ── COLLAPSIBLE PANELS ──
+function toggleConsultPhotos(){
+  const sb=document.getElementById('consult-photo-sidebar');
+  const ws=document.querySelector('.workspace');
+  const willCollapse=!sb.classList.contains('collapsed');
+  sb.classList.toggle('collapsed',willCollapse);
+  updateWorkspaceGrid();
+}
+function toggleDrawPanel(){
+  const dp=document.getElementById('consult-draw-panel');
+  dp.classList.toggle('collapsed');
+  updateWorkspaceGrid();
+}
+function updateWorkspaceGrid(){
+  const ws=document.querySelector('.workspace');
+  const pc=document.getElementById('consult-photo-sidebar').classList.contains('collapsed')?'36px':'220px';
+  const dc=document.getElementById('consult-draw-panel').classList.contains('collapsed')?'36px':'260px';
+  ws.style.gridTemplateColumns=pc+' 1fr 300px '+dc;
+}
+// New consult: collapse both if no content
+function initPanelState(hasPhotos,hasDrawings){
+  if(!hasPhotos)document.getElementById('consult-photo-sidebar').classList.add('collapsed');
+  if(!hasDrawings)document.getElementById('consult-draw-panel').classList.add('collapsed');
+  updateWorkspaceGrid();
+}
+</script>
+</body>
+</html>

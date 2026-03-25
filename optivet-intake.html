@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Opti-Vet — Pre-visit intake form</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB;--white:#ffffff;--navy:#0B1628;--navy2:#1C2F4A;
+  --accent:#2563EB;--accent-light:#EFF6FF;--teal:#059669;--teal-light:#ECFDF5;
+  --amber:#D97706;--amber-light:#FFFBEB;--coral:#DC2626;--coral-light:#FEF2F2;
+  --text:#1E293B;--text2:#475569;--text3:#94A3B8;
+  --border:#E2E8F0;--border2:#CBD5E1;
+  --sans:'Outfit',sans-serif;--r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px;}
+
+/* HEADER */
+.form-header{background:var(--navy);color:#fff;padding:20px 20px 18px;text-align:center;position:sticky;top:0;z-index:10;}
+.clinic-name{font-size:20px;font-weight:600;color:#7DC4FF;letter-spacing:-.3px;}
+.clinic-sub{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.form-title{font-size:14px;color:rgba(255,255,255,.8);margin-top:8px;}
+
+/* LANG SWITCH */
+.lang-switch{display:flex;gap:0;background:rgba(255,255,255,.1);border-radius:8px;padding:3px;margin:12px auto 0;width:fit-content;}
+.lang-opt{padding:5px 16px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:rgba(255,255,255,.6);transition:all .15s;border:none;background:transparent;font-family:var(--sans);}
+.lang-opt.active{background:#fff;color:var(--navy);font-weight:600;}
+
+/* PATIENT BANNER */
+.patient-banner{background:var(--accent-light);border-bottom:2px solid var(--accent);padding:12px 20px;display:flex;align-items:center;gap:10px;}
+.pb-icon{font-size:22px;}
+.pb-name{font-size:14px;font-weight:600;color:var(--accent);}
+.pb-sub{font-size:11px;color:var(--text2);}
+
+/* PROGRESS */
+.progress-bar-wrap{padding:12px 20px 0;background:#fff;border-bottom:1px solid var(--border);}
+.progress-steps{display:flex;gap:0;margin-bottom:10px;}
+.prog-step{flex:1;text-align:center;font-size:10px;color:var(--text3);position:relative;}
+.prog-step::before{content:'';display:block;height:3px;background:var(--border);margin-bottom:5px;}
+.prog-step.done::before{background:var(--teal);}
+.prog-step.active::before{background:var(--accent);}
+.prog-step.done{color:var(--teal);}
+.prog-step.active{color:var(--accent);font-weight:600;}
+
+/* SECTIONS */
+.form-body{max-width:560px;margin:0 auto;padding:16px 16px 0;}
+.form-section{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:hidden;}
+.fs-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.fs-icon{font-size:20px;flex-shrink:0;}
+.fs-title{font-size:14px;font-weight:600;color:var(--text);}
+.fs-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.fs-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field-label{font-size:12px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:5px;}
+.field-label .req{color:var(--coral);font-size:13px;}
+.field-label .optional{font-size:10px;color:var(--text3);font-weight:400;}
+.field-input{border:1.5px solid var(--border2);border-radius:8px;padding:10px 13px;font-family:var(--sans);font-size:14px;color:var(--text);outline:none;transition:border .15s;background:#fff;width:100%;}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.field-input::placeholder{color:var(--text3);}
+.field-hint{font-size:11px;color:var(--text3);}
+textarea.field-input{resize:none;line-height:1.6;}
+select.field-input{cursor:pointer;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* RADIO / CHECKBOX */
+.option-list{display:flex;flex-direction:column;gap:8px;}
+.option-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1.5px solid var(--border2);border-radius:8px;cursor:pointer;transition:all .15s;}
+.option-row:hover{border-color:var(--accent);background:var(--accent-light);}
+.option-row.selected{border-color:var(--accent);background:var(--accent-light);}
+.option-row input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+.option-row label{font-size:13px;color:var(--text);cursor:pointer;flex:1;}
+.option-row.warn-sel{border-color:var(--coral);background:var(--coral-light);}
+.option-row.warn-sel label{color:var(--coral);}
+
+/* SCALE */
+.scale-row{display:flex;gap:6px;}
+.scale-btn{flex:1;padding:8px 4px;border:1.5px solid var(--border2);border-radius:7px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;transition:all .15s;background:#fff;color:var(--text2);font-family:var(--sans);}
+.scale-btn:hover{border-color:var(--accent);}
+.scale-btn.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px;}
+
+/* PHOTO UPLOAD */
+.photo-upload{border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;}
+.photo-upload:hover{border-color:var(--accent);background:var(--accent-light);}
+.pu-icon{font-size:32px;opacity:.3;margin-bottom:6px;}
+.pu-text{font-size:13px;color:var(--text2);}
+.pu-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+
+/* MED ROW */
+.med-row{display:flex;gap:8px;align-items:center;}
+.med-row input{flex:1;}
+.med-row .remove-btn{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;flex-shrink:0;padding:4px;}
+
+/* SUBMIT */
+.submit-area{max-width:560px;margin:0 auto;padding:16px;}
+.submit-btn{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.submit-btn:hover{background:#1d4ed8;}
+.submit-note{font-size:11px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.6;}
+
+/* SUCCESS STATE */
+.success-screen{display:none;max-width:560px;margin:40px auto;padding:20px;text-align:center;}
+.success-icon{font-size:64px;margin-bottom:16px;}
+.success-title{font-size:22px;font-weight:600;color:var(--teal);margin-bottom:8px;}
+.success-sub{font-size:13px;color:var(--text2);line-height:1.7;}
+
+/* RTL for Hebrew */
+.rtl{direction:rtl;text-align:right;}
+.rtl .fs-head{flex-direction:row-reverse;}
+.rtl .option-row{flex-direction:row-reverse;}
+.rtl .field-grid{direction:rtl;}
+.rtl .scale-labels{flex-direction:row-reverse;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="form-header">
+  <div class="clinic-name">Opti-Vet</div>
+  <div class="clinic-sub">Veterinary Ophthalmology · Dr. Dikla Arad</div>
+  <div class="form-title" id="form-title">Pre-visit intake form</div>
+  <div class="lang-switch">
+    <button class="lang-opt active" onclick="setLang('en',this)">🇬🇧 English</button>
+    <button class="lang-opt" onclick="setLang('he',this)">🇮🇱 עברית</button>
+    <button class="lang-opt" onclick="setLang('ru',this)">🇷🇺 Русский</button>
+    <button class="lang-opt" onclick="setLang('ar',this)">🇸🇦 العربية</button>
+  </div>
+</div>
+
+<!-- PATIENT BANNER -->
+<div class="patient-banner">
+  <div class="pb-icon">🐕</div>
+  <div>
+    <div class="pb-name">Oreo · Border Collie</div>
+    <div class="pb-sub">Appointment: 24 March 2026 · Dr. Dikla Arad · Opti-Vet Clinic, Tel Aviv</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-steps" id="progress-steps">
+    <div class="prog-step done" data-section="0">Owner</div>
+    <div class="prog-step active" data-section="1">Patient</div>
+    <div class="prog-step" data-section="2">History</div>
+    <div class="prog-step" data-section="3">Medications</div>
+    <div class="prog-step" data-section="4">Allergies</div>
+    <div class="prog-step" data-section="5">Concerns</div>
+  </div>
+</div>
+
+<!-- FORM BODY -->
+<div class="form-body" id="form-body">
+
+  <!-- SECTION 1: OWNER DETAILS -->
+  <div class="form-section" id="sec-owner">
+    <div class="fs-head">
+      <div class="fs-icon">👤</div>
+      <div><div class="fs-title" data-en="Owner details" data-he="פרטי בעלים">Owner details</div>
+      <div class="fs-sub" data-en="Please confirm your contact information" data-he="אנא אשר את פרטי הקשר שלך">Please confirm your contact information</div></div>
+    </div>
+    <div class="fs-body">
+      <div class="field-grid">
+        <div class="field"><label class="field-label"><span data-en="First name" data-he="שם פרטי">First name</span> <span class="req">*</span></label>
+          <input class="field-input" placeholder="Wei" value="Wei"></div>
+        <div class="field"><label class="field-label"><span data-en="Last name" data-he="שם משפחה">Last name</span> <span class="req">*</span></label>
+          <input class="field-input" placeholder="Chen" value="Chen"></div>
+      </div>
+      <div class="field"><label class="field-label"><span data-en="Mobile number" data-he="מספר נייד">Mobile number</span> <span class="req">*</span></label>
+        <input class="field-input" type="tel" placeholder="+972-50-000-0000" value="050-000-0000"></div>
+      <div class="field"><label class="field-label"><span data-en="Email address" data-he="כתובת אימייל">Email address</span> <span class="req">*</span></label>
+        <input class="field-input" type="email" placeholder="your@email.com" value="wei.chen@email.com"></div>
+      <div class="field"><label class="field-label"><span data-en="Home address" data-he="כתובת בית">Home address</span> <span class="optional">(optional)</span></label>
+        <input class="field-input" placeholder="Street, city" value="14 Ha'Yarkon, Tel Aviv"></div>
+      <div class="field"><label class="field-label"><span data-en="Your preferred language" data-he="שפה מועדפת">Your preferred language</span></label>
+        <select class="field-input"><option>English</option><option>עברית</option><option>Русский</option><option>العربية</option><option>Español</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PATIENT DETAILS -->
+  <div class="form-section" id="sec-patient">
+    <div class="fs-head">
+      <div class="fs-icon">🐾</div>
+      <div><div class="fs-title" data-en="Patient details" data-he="פרטי המטופל">Patient details</div></div>
+    </div>
+    <div class="fs-body">
+      <div class="field-grid">
+        <div class="field"><label class="field-label"><span data-en="Pet's name" data-he="שם החיה">Pet's name</span> <span class="req">*</span></label>
+          <input class="field-input" value="Oreo"></div>
+        <div class="field"><label class="field-label"><span data-en="Species" data-he="מין">Species</span> <span class="req">*</span></label>
+          <select class="field-input"><option selected>Dog</option><option>Cat</option><option>Rabbit</option><option>Horse</option><option>Other</option></select></div>
+        <div class="field"><label class="field-label"><span data-en="Breed" data-he="גזע">Breed</span></label>
+          <input class="field-input" value="Border Collie"></div>
+        <div class="field"><label class="field-label"><span data-en="Age" data-he="גיל">Age</span></label>
+          <input class="field-input" value="4 years"></div>
+        <div class="field"><label class="field-label"><span data-en="Sex" data-he="מין">Sex</span></label>
+          <select class="field-input"><option>Male (entire)</option><option selected>Male (neutered)</option><option>Female (entire)</option><option>Female (spayed)</option></select></div>
+        <div class="field"><label class="field-label"><span data-en="Colour / markings" data-he="צבע / סימנים">Colour / markings</span></label>
+          <input class="field-input" value="Black & white"></div>
+      </div>
+      <div class="field"><label class="field-label"><span data-en="Microchip number" data-he="מספר שבב">Microchip number</span> <span class="optional">(if known)</span></label>
+        <input class="field-input" placeholder="e.g. 972XXXXXXXXX"></div>
+      <div class="field"><label class="field-label"><span data-en="Referring veterinarian / clinic" data-he="וטרינר מפנה / קליניקה">Referring veterinarian / clinic</span></label>
+        <input class="field-input" value="Dr. Park · General Practice, Tel Aviv"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: CHIEF COMPLAINT & HISTORY -->
+  <div class="form-section" id="sec-history">
+    <div class="fs-head">
+      <div class="fs-icon">📋</div>
+      <div><div class="fs-title" data-en="Reason for visit & history" data-he="סיבת הביקור והיסטוריה">Reason for visit & history</div></div>
+    </div>
+    <div class="fs-body">
+      <div class="field"><label class="field-label"><span data-en="What is the main concern today?" data-he="מה הדאגה העיקרית היום?">What is the main concern today?</span> <span class="req">*</span></label>
+        <textarea class="field-input" rows="3" placeholder="Describe what you have noticed…">I've noticed Oreo is struggling to see, especially in low light, over the past 3 months. He's been bumping into objects.</textarea></div>
+
+      <div class="field"><label class="field-label"><span data-en="How long have you noticed this?" data-he="כמה זמן שמת לב לכך?">How long have you noticed this?</span></label>
+        <select class="field-input"><option>Less than 1 week</option><option>1–4 weeks</option><option selected>1–3 months</option><option>3–6 months</option><option>More than 6 months</option></select></div>
+
+      <div class="field"><label class="field-label"><span data-en="Which eye(s) seem affected?" data-he="איזה עין/עיניים נראות מושפעות?">Which eye(s) seem affected?</span></label>
+        <div class="option-list">
+          <div class="option-row selected" onclick="toggleOption(this)"><input type="checkbox" checked><label>Both eyes</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Right eye only</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Left eye only</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Not sure</label></div>
+        </div>
+      </div>
+
+      <div class="field"><label class="field-label"><span data-en="Do you notice any of the following?" data-he="האם שמת לב לאחד מהדברים הבאים?">Do you notice any of the following?</span> <span class="optional">tick all that apply</span></label>
+        <div class="option-list">
+          <div class="option-row selected" onclick="toggleOption(this)"><input type="checkbox" checked><label>Cloudiness / whiteness in the eye(s)</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Redness</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Discharge from the eye(s)</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Squinting or keeping eye(s) closed</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Rubbing at eyes</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Changes in pupil size</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Bumping into things</label></div>
+          <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label>Worse at night / in dark</label></div>
+        </div>
+      </div>
+
+      <div class="field"><label class="field-label"><span data-en="Has this happened before?" data-he="האם זה קרה קודם לכן?">Has this happened before?</span></label>
+        <div class="option-list">
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="happened-before"><label>No — first time</label></div>
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="happened-before"><label>Yes — ongoing problem</label></div>
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="happened-before"><label>Previously treated elsewhere</label></div>
+        </div>
+      </div>
+
+      <div class="field"><label class="field-label"><span data-en="Any relevant general health history?" data-he="האם יש היסטוריית בריאות כללית רלוונטית?">Any relevant general health history?</span></label>
+        <textarea class="field-input" rows="3" placeholder="Previous illnesses, surgeries, diagnoses…">Mild heart murmur diagnosed December 2024 — followed by cardiologist.</textarea></div>
+
+      <div class="field"><label class="field-label"><span data-en="Diet / food" data-he="תזונה">Diet / food</span> <span class="optional">(optional)</span></label>
+        <input class="field-input" placeholder="Brand, type, supplements…"></div>
+
+      <div class="field"><label class="field-label"><span data-en="How would you rate your pet's quality of life recently?" data-he="כיצד תדרג את איכות חיי חיית המחמד שלך לאחרונה?">How would you rate your pet's quality of life recently?</span></label>
+        <div class="scale-row" id="qol-scale">
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">1</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">2</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">3</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">4</button>
+          <button class="scale-btn sel" onclick="selScale('qol-scale',this)">5</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">6</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">7</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">8</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">9</button>
+          <button class="scale-btn" onclick="selScale('qol-scale',this)">10</button>
+        </div>
+        <div class="scale-labels"><span data-en="Very poor" data-he="גרוע מאוד">Very poor</span><span data-en="Excellent" data-he="מצוין">Excellent</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: MEDICATIONS -->
+  <div class="form-section" id="sec-meds">
+    <div class="fs-head">
+      <div class="fs-icon">💊</div>
+      <div><div class="fs-title" data-en="Current medications" data-he="תרופות נוכחיות">Current medications</div>
+      <div class="fs-sub" data-en="Include eye drops, tablets, supplements — anything given regularly" data-he="כולל טיפות עיניים, כדורים, תוספים">Include eye drops, tablets, supplements — anything given regularly</div></div>
+    </div>
+    <div class="fs-body">
+      <div id="med-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="field-input" style="background:var(--accent-light);color:var(--accent);border-color:var(--accent);font-weight:600;cursor:pointer;text-align:center;padding:10px;" onclick="addMed()">＋ Add medication</button>
+      <div class="option-row" onclick="toggleOption(this)"><input type="checkbox"><label data-en="No current medications" data-he="אין תרופות נוכחיות">No current medications</label></div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: ALLERGIES & ADVERSE REACTIONS -->
+  <div class="form-section" id="sec-allergies">
+    <div class="fs-head">
+      <div class="fs-icon">⚠️</div>
+      <div><div class="fs-title" data-en="Allergies & adverse reactions" data-he="אלרגיות ותגובות שליליות">Allergies & adverse reactions</div></div>
+    </div>
+    <div class="fs-body">
+      <div class="field"><label class="field-label"><span data-en="Does your pet have any known drug allergies or reactions?" data-he="האם לחיית המחמד שלך יש אלרגיות תרופתיות ידועות?">Does your pet have any known drug allergies or reactions?</span></label>
+        <div class="option-list" id="allergy-yn">
+          <div class="option-row" onclick="toggleOption(this,true);toggleAllergyDetail(false)"><input type="radio" name="allergy"><label>No known allergies</label></div>
+          <div class="option-row warn-sel" onclick="toggleOption(this,true);toggleAllergyDetail(true)"><input type="radio" name="allergy" checked><label>Yes — please specify below</label></div>
+        </div>
+      </div>
+      <div id="allergy-detail">
+        <div class="field"><label class="field-label"><span data-en="Please describe the reaction and drug" data-he="אנא תאר את התגובה והתרופה">Please describe the reaction and drug</span></label>
+          <textarea class="field-input" rows="2">Tobramycin eye drops — caused vomiting in 2023. Avoid all aminoglycosides.</textarea>
+        </div>
+      </div>
+      <div class="field" style="margin-top:4px;"><label class="field-label"><span data-en="Any food allergies or intolerances?" data-he="אלרגיות למזון?">Any food allergies or intolerances?</span> <span class="optional">(optional)</span></label>
+        <input class="field-input" placeholder="e.g. chicken, beef, grain…"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: OWNER QUESTIONS & CONSENT -->
+  <div class="form-section" id="sec-concerns">
+    <div class="fs-head">
+      <div class="fs-icon">💬</div>
+      <div><div class="fs-title" data-en="Your questions & concerns" data-he="השאלות והחששות שלך">Your questions & concerns</div></div>
+    </div>
+    <div class="fs-body">
+      <div class="field"><label class="field-label"><span data-en="Is there anything specific you want to discuss with Dr. Arad today?" data-he="האם יש משהו ספציפי שאתה רוצה לדון עם ד״ר ארד היום?">Is there anything specific you want to discuss with Dr. Arad today?</span></label>
+        <textarea class="field-input" rows="3" placeholder="Questions, concerns, things you'd like explained…">I'd like to understand more about what surgery involves and the risks involved for Oreo specifically.</textarea>
+      </div>
+
+      <div class="field"><label class="field-label"><span data-en="Are you considering breeding this animal?" data-he="האם אתה שוקל לרבות חיה זו?">Are you considering breeding this animal?</span></label>
+        <div class="option-list">
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="breeding"><label>No</label></div>
+          <div class="option-row selected" onclick="toggleOption(this,true)"><input type="radio" name="breeding" checked><label>No — neutered / spayed</label></div>
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="breeding"><label>Yes — active breeding</label></div>
+          <div class="option-row" onclick="toggleOption(this,true)"><input type="radio" name="breeding"><label>Possibly in the future</label></div>
+        </div>
+      </div>
+
+      <!-- File upload -->
+      <div class="field"><label class="field-label"><span data-en="Upload any relevant documents" data-he="העלה מסמכים רלוונטיים">Upload any relevant documents</span> <span class="optional">(optional)</span></label>
+        <div class="photo-upload">
+          <div class="pu-icon">📎</div>
+          <div class="pu-text" data-en="Tap to upload files" data-he="הקש להעלאת קבצים">Tap to upload files</div>
+          <div class="pu-sub" data-en="Previous records, lab results, referral letters, photos" data-he="רשומות קודמות, תוצאות מעבדה, מכתבי הפניה">Previous records, lab results, referral letters, photos</div>
+        </div>
+      </div>
+
+      <!-- Consent -->
+      <div class="field">
+        <div class="option-row" onclick="toggleOption(this)"><input type="checkbox" id="consent-cb"><label data-en="I confirm that the information I have provided is accurate to the best of my knowledge" data-he="אני מאשר שהמידע שמסרתי מדויק">I confirm that the information I have provided is accurate to the best of my knowledge</label></div>
+        <div class="option-row" onclick="toggleOption(this)" style="margin-top:6px;"><input type="checkbox" id="privacy-cb"><label data-en="I agree that my details will be stored securely by Opti-Vet Clinic in accordance with applicable privacy regulations" data-he="אני מסכים שפרטי יישמרו בצורה מאובטחת">I agree that my details will be stored securely by Opti-Vet Clinic in accordance with applicable privacy regulations</label></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end form-body -->
+
+<!-- SUBMIT -->
+<div class="submit-area" id="submit-area">
+  <button class="submit-btn" onclick="submitForm()">
+    <span>✓</span>
+    <span data-en="Submit — send to clinic" data-he="שלח לקליניקה">Submit — send to clinic</span>
+  </button>
+  <div class="submit-note" data-en="Your responses will be reviewed by our receptionist and added to your pet's file before your appointment. You may be contacted to confirm details." data-he="התגובות שלך יסוקרו על ידי הקבלה שלנו ויתווספו לתיק חיית המחמד שלך לפני הפגישה.">Your responses will be reviewed by our receptionist and added to your pet's file before your appointment. You may be contacted to confirm details.</div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="success-screen">
+  <div class="success-icon">✅</div>
+  <div class="success-title" data-en="Thank you!" data-he="תודה!">Thank you!</div>
+  <div class="success-sub" data-en="Your intake form has been received. Our team will review it and add the details to Oreo's file before your appointment on 24 March 2026 with Dr. Dikla Arad. See you soon!" data-he="טופס הקבלה שלך התקבל. הצוות שלנו יסקור אותו ויוסיף את הפרטים לתיק של אורי לפני הפגישה.">Your intake form has been received. Our team will review it and add the details to Oreo's file before your appointment on <strong>24 March 2026</strong> with <strong>Dr. Dikla Arad</strong>. See you soon!</div>
+</div>
+
+<script>
+// ── LANGUAGE ──
+const translations = {
+  en:{formTitle:'Pre-visit intake form'},
+  he:{formTitle:'טופס קבלה לפני הביקור'},
+  ru:{formTitle:'Форма для заполнения перед визитом'},
+  ar:{formTitle:'نموذج ما قبل الزيارة'},
+};
+function setLang(lang, btn){
+  document.querySelectorAll('.lang-opt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const isRtl = lang==='he'||lang==='ar';
+  document.getElementById('form-body').classList.toggle('rtl', isRtl);
+  document.getElementById('submit-area').classList.toggle('rtl', isRtl);
+  document.getElementById('form-title').textContent = translations[lang]?.formTitle || translations.en.formTitle;
+  // Update all labelled elements
+  document.querySelectorAll(`[data-${lang}]`).forEach(el=>{
+    el.textContent = el.getAttribute('data-'+lang);
+  });
+  // Fallback to en for untranslated
+  if(lang!=='en'){
+    document.querySelectorAll('[data-en]').forEach(el=>{
+      if(!el.getAttribute('data-'+lang)) el.textContent = el.getAttribute('data-en');
+    });
+  } else {
+    document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.getAttribute('data-en'));
+  }
+}
+
+// ── OPTIONS ──
+function toggleOption(el, radio=false){
+  if(radio){
+    const name = el.querySelector('input')?.name;
+    if(name) document.querySelectorAll(`[name="${name}"]`).forEach(inp=>inp.closest('.option-row')?.classList.remove('selected'));
+  }
+  el.classList.toggle('selected');
+  const cb = el.querySelector('input');
+  if(cb) cb.checked = el.classList.contains('selected');
+}
+
+function toggleAllergyDetail(show){
+  document.getElementById('allergy-detail').style.display = show ? 'block' : 'none';
+}
+
+function selScale(groupId, btn){
+  document.getElementById(groupId).querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+// ── MEDICATIONS ──
+const initMeds = [
+  {name:'Dorzolamide/Timolol 2%/0.5% eye drops', freq:'Right eye · BID', since:'Jan 2026'},
+];
+function renderMeds(){
+  const list = document.getElementById('med-list');
+  list.innerHTML = initMeds.map((m,i)=>`
+    <div class="med-row" id="med-${i}">
+      <input class="field-input" value="${m.name}" placeholder="Medication name" style="flex:2;">
+      <input class="field-input" value="${m.freq}" placeholder="Dose / eye / frequency" style="flex:1;">
+      <button class="remove-btn" onclick="removeMed(${i})">✕</button>
+    </div>`).join('');
+}
+function addMed(){
+  initMeds.push({name:'',freq:'',since:''});
+  renderMeds();
+}
+function removeMed(i){
+  initMeds.splice(i,1);
+  renderMeds();
+}
+renderMeds();
+
+// ── SUBMIT ──
+function submitForm(){
+  document.getElementById('form-body').style.display='none';
+  document.getElementById('submit-area').style.display='none';
+  document.getElementById('success-screen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

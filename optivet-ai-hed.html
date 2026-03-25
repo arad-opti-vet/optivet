@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opti-Vet — AI Assistant & HED Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1628;--navy2:#132035;--navy3:#1C2F4A;--panel:#162238;
+  --border:rgba(100,160,255,0.12);--border2:rgba(100,160,255,0.22);
+  --accent:#4A9EFF;--accent2:#7DC4FF;--teal:#3ECFA8;--amber:#F0A83A;
+  --coral:#E8615A;--green:#4EC98A;--purple:#9B7FE8;
+  --text:#E8EFF8;--text2:#8FA8C8;--text3:#526480;
+  --mono:'DM Mono',monospace;--serif:'DM Serif Display',serif;--sans:'Outfit',sans-serif;
+  --r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--navy);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+.btn{padding:6px 14px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.btn-teal{background:rgba(62,207,168,.15);color:var(--teal);border:1px solid rgba(62,207,168,.3);}
+.btn-amber{background:rgba(240,168,58,.15);color:var(--amber);border:1px solid rgba(240,168,58,.3);}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.btn-xs{padding:3px 8px;font-size:10px;}
+.fi{background:var(--navy3);border:1px solid var(--border);border-radius:var(--r);padding:7px 11px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;width:100%;transition:border .15s;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--text3);}
+.lbl{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:4px;}
+.tag{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--rl);}
+
+/* TABS */
+.page-tabs{display:flex;gap:0;background:var(--navy2);border-bottom:1px solid var(--border);padding:0 20px;flex-shrink:0;}
+.page-tab{padding:12px 18px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.page-tab:hover{color:var(--text2);}
+.page-tab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+
+/* PAGES */
+.page{display:none;flex:1;overflow:hidden;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ─── GLOBAL AI BAR ─── */
+.ai-bar-page{flex-direction:column;}
+.ai-topbar{padding:12px 20px;border-bottom:1px solid var(--border);background:var(--navy2);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.ai-bar-title{font-family:var(--serif);font-size:17px;color:var(--text);flex:1;}
+.context-badge{padding:3px 10px;border-radius:10px;font-size:10px;font-weight:600;cursor:pointer;}
+.ctx-patient{background:rgba(74,158,255,.15);color:var(--accent2);}
+.ctx-general{background:rgba(62,207,168,.12);color:var(--teal);}
+.ai-workspace{display:grid;grid-template-columns:220px 1fr;flex:1;overflow:hidden;}
+
+/* CONTEXT PANEL */
+.ctx-panel{border-right:1px solid var(--border);background:var(--navy2);overflow-y:auto;padding:14px;}
+.ctx-section{margin-bottom:14px;}
+.ctx-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:7px;display:block;}
+.ctx-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--navy3);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:6px;font-size:11px;}
+.ctx-chip:hover{border-color:var(--accent);}
+.ctx-chip.active{border-color:var(--accent);background:rgba(74,158,255,.1);color:var(--accent2);}
+.quick-prompt{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--navy3);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:5px;font-size:11px;color:var(--text2);}
+.quick-prompt:hover{border-color:var(--accent2);color:var(--text);}
+.quick-prompt-icon{font-size:13px;flex-shrink:0;}
+
+/* CHAT AREA */
+.chat-area{display:flex;flex-direction:column;overflow:hidden;}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;}
+.msg{margin-bottom:14px;display:flex;flex-direction:column;gap:4px;}
+.msg-user{align-items:flex-end;}
+.msg-ai{align-items:flex-start;}
+.msg-bubble{max-width:82%;padding:10px 14px;border-radius:12px;font-size:12px;line-height:1.65;word-wrap:break-word;}
+.msg-user .msg-bubble{background:var(--accent);color:#fff;border-radius:12px 12px 3px 12px;}
+.msg-ai .msg-bubble{background:var(--panel);border:1px solid var(--border);color:var(--text2);border-radius:3px 12px 12px 12px;}
+.msg-meta{font-size:10px;color:var(--text3);}
+.msg-sources{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.source-chip{padding:2px 8px;border-radius:8px;font-size:9px;font-weight:600;border:1px solid var(--border2);color:var(--text3);cursor:pointer;}
+.source-chip:hover{border-color:var(--accent);color:var(--accent2);}
+.conf-inline{display:inline-block;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;margin-left:6px;}
+.ci-h{background:rgba(78,201,138,.15);color:var(--green);}
+.ci-m{background:rgba(240,168,58,.12);color:var(--amber);}
+.ci-l{background:rgba(155,127,232,.12);color:var(--purple);}
+.chat-input-area{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;background:var(--navy2);flex-shrink:0;}
+.chat-input{flex:1;background:var(--navy3);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;resize:none;line-height:1.5;max-height:120px;}
+.chat-input:focus{border-color:var(--accent);}
+.chat-input::placeholder{color:var(--text3);}
+.send-btn{padding:10px 16px;background:var(--accent);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;transition:all .15s;flex-shrink:0;}
+.send-btn:hover{background:#6ab4ff;}
+
+/* ─── HED ASSISTANT ─── */
+.hed-layout{display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;}
+.hed-nav{border-right:1px solid var(--border);background:var(--navy2);overflow-y:auto;}
+.hed-nav-head{padding:12px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text2);}
+.hed-item{padding:9px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.hed-item:hover{background:rgba(74,158,255,.05);}
+.hed-item.active{background:rgba(74,158,255,.1);border-left:2px solid var(--accent);}
+.hed-num{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:2px;}
+.hed-name{font-size:12px;font-weight:500;color:var(--text);}
+.hed-tag{font-size:9px;padding:1px 6px;border-radius:6px;font-weight:600;margin-left:5px;}
+.ht-mandatory{background:rgba(232,97,90,.15);color:var(--coral);}
+.ht-recommended{background:rgba(240,168,58,.12);color:var(--amber);}
+.hed-content{overflow-y:auto;padding:20px;}
+.hed-guide-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:hidden;}
+.hgc-head{padding:10px 16px;background:var(--navy3);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;justify-content:space-between;border-radius:var(--rl) var(--rl) 0 0;}
+.hgc-body{padding:14px 16px;}
+.instruction-step{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.instruction-step:last-child{border:none;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:12px;color:var(--text2);line-height:1.6;flex:1;}
+.step-text strong{color:var(--text);}
+.step-text code{background:var(--navy3);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:11px;color:var(--accent2);}
+.example-box{background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:11px;color:var(--text2);line-height:1.65;}
+.example-box .example-label{font-size:9px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin-bottom:4px;}
+.warn-box{background:rgba(232,97,90,.08);border:1px solid rgba(232,97,90,.25);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:11px;color:#ffa09a;line-height:1.6;}
+.ok-box{background:rgba(62,207,168,.06);border:1px solid rgba(62,207,168,.2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:11px;color:var(--teal);line-height:1.6;}
+.breed-box{background:rgba(240,168,58,.06);border:1px solid rgba(240,168,58,.2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:11px;color:var(--amber);line-height:1.6;}
+.advice-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:11px;}
+.ar-1{background:rgba(62,207,168,.07);border:1px solid rgba(62,207,168,.2);}
+.ar-2{background:rgba(240,168,58,.07);border:1px solid rgba(240,168,58,.2);}
+.ar-3{background:rgba(232,97,90,.09);border:1px solid rgba(232,97,90,.28);}
+.ar-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* ─── JOURNAL ACCESS ─── */
+.journal-layout{flex:1;overflow-y:auto;padding:20px;}
+.journal-section{margin-bottom:22px;}
+.journal-section-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.journal-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+.journal-name{font-size:12px;font-weight:600;color:var(--text);}
+.journal-access{display:flex;align-items:center;gap:5px;font-size:10px;}
+.ja-free{color:var(--green);}
+.ja-abstract{color:var(--amber);}
+.ja-upload{color:var(--accent2);}
+.journal-toggle{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3);}
+.toggle-track{position:relative;width:28px;height:16px;background:var(--border2);border-radius:8px;transition:background .2s;display:inline-block;cursor:pointer;}
+.toggle-track.on{background:var(--teal);}
+.toggle-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;background:#fff;border-radius:50%;transition:transform .2s;}
+.toggle-track.on .toggle-knob{transform:translateX(12px);}
+.source-status{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--navy3);border-radius:8px;font-size:11px;color:var(--text2);margin-bottom:6px;}
+.ss-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ss-live{background:var(--teal);}
+.ss-limited{background:var(--amber);}
+.ss-offline{background:var(--text3);}
+
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- PAGE TABS -->
+<div class="page-tabs">
+  <div class="page-tab active" onclick="showPage('ai',this)">🤖 AI assistant</div>
+  <div class="page-tab" onclick="showPage('hed',this)">🏅 HED form guide</div>
+  <div class="page-tab" onclick="showPage('journals',this)">📚 Literature access</div>
+</div>
+
+<!-- ═══════════════ PAGE: GLOBAL AI BAR ═══════════════ -->
+<div id="page-ai" class="page active ai-bar-page">
+  <div class="ai-topbar">
+    <div class="ai-bar-title">🤖 Opti-Vet AI — Ask anything</div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span style="font-size:11px;color:var(--text3);">Context:</span>
+      <div class="context-badge ctx-patient" id="ctx-badge" onclick="toggleContext()">📋 Oreo · Border Collie</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="clearChat()">Clear chat</button>
+  </div>
+  <div class="ai-workspace">
+    <!-- Context & Quick prompts -->
+    <div class="ctx-panel">
+      <div class="ctx-section">
+        <span class="ctx-label">Active context</span>
+        <div class="ctx-chip active" id="ctx-patient-chip" onclick="setCtx('patient')">
+          <span>📋</span>
+          <div><div style="font-size:11px;font-weight:600;">Oreo · Chen, Wei</div><div style="font-size:9px;color:var(--text3);">Border Collie · Visit 3 today</div></div>
+        </div>
+        <div class="ctx-chip" id="ctx-general-chip" onclick="setCtx('general')">
+          <span>🌐</span>
+          <div><div style="font-size:11px;font-weight:600;">General — no patient</div><div style="font-size:9px;color:var(--text3);">Clinical questions, drug info, etc.</div></div>
+        </div>
+      </div>
+
+      <div class="ctx-section">
+        <span class="ctx-label">Patient-specific prompts</span>
+        <div class="quick-prompt" onclick="sendPrompt('What is the risk of retinal detachment following phacoemulsification and IOL implantation in Border Collies compared to other breeds?')">
+          <span class="quick-prompt-icon">🎯</span>Phaco RD risk — this breed
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What is the prognosis for vision in a Border Collie with bilateral hereditary cataract and suspected PRA? How does concurrent PRA affect surgical outcomes?')">
+          <span class="quick-prompt-icon">👁</span>Prognosis — cataract + PRA
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What genetic tests are available for Border Collie PRA (rcd2, rcd3) and hereditary cataract (HSF4)? Where can the owner send samples?')">
+          <span class="quick-prompt-icon">🧬</span>Genetic testing options
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What owner education should I provide for a Border Collie with bilateral cataracts and suspected PRA? Include night vision advice and home adaptations.')">
+          <span class="quick-prompt-icon">🏠</span>Owner education — PRA + cataract
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What anaesthesia considerations are relevant for Oreo given her mild MVD and MDR1 unknown status?')">
+          <span class="quick-prompt-icon">💉</span>Anaesthesia considerations
+        </div>
+      </div>
+
+      <div class="ctx-section">
+        <span class="ctx-label">General clinical prompts</span>
+        <div class="quick-prompt" onclick="sendPrompt('What are the current ECVO recommendations for cataract surgery in dogs with concurrent PRA?')">
+          <span class="quick-prompt-icon">📖</span>ECVO cataract + PRA guidance
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What is the dosing of Dorzolamide/Timolol in cats versus dogs and what cardiac precautions apply?')">
+          <span class="quick-prompt-icon">💊</span>Dorzolamide/Timolol — cats vs dogs
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('Summarise the evidence for topical Cyclosporine vs Tacrolimus in canine KCS management')">
+          <span class="quick-prompt-icon">💧</span>KCS — CsA vs Tacrolimus evidence
+        </div>
+        <div class="quick-prompt" onclick="sendPrompt('What are the differential diagnoses for acute onset blindness in a middle-aged Labrador?')">
+          <span class="quick-prompt-icon">🔍</span>Differentials — acute blindness Lab
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-area">
+      <div class="chat-messages" id="chat-messages">
+        <!-- Welcome message -->
+        <div class="msg msg-ai">
+          <div class="msg-bubble">
+            <strong style="color:var(--accent2);">Opti-Vet AI — ready</strong><br><br>
+            I can answer clinical questions about any patient or topic — ophthalmology, pharmacology, genetics, surgery, ECVO guidelines, or anything else.<br><br>
+            When a <strong>patient context</strong> is active, my answers are personalised to that patient's breed, diagnoses, and history. For example, I'll flag that Border Collies have higher rates of retinal detachment post-phaco than many other breeds.<br><br>
+            <strong>Current context:</strong> <span style="color:var(--accent2);">Oreo · Border Collie · Bilateral hereditary cataract + suspected PRA</span><br><br>
+            Ask me anything — or pick a quick prompt on the left.
+          </div>
+          <div class="msg-meta">Opti-Vet AI · Gelatt 5th ed. · ECVO 2024 · PubMed</div>
+        </div>
+        <!-- Pre-filled example exchange -->
+        <div class="msg msg-user">
+          <div class="msg-bubble">What is the risk of retinal detachment following phacoemulsification in Border Collies compared to other breeds?</div>
+          <div class="msg-meta">Dr. Arad · just now</div>
+        </div>
+        <div class="msg msg-ai">
+          <div class="msg-bubble">
+            <strong style="color:var(--coral);">⚠ Breed-specific risk — elevated in Border Collies</strong><span class="conf-inline ci-h">High confidence</span><br><br>
+            Border Collies have a well-documented higher risk of retinal detachment (RD) following phacoemulsification compared to most breeds. This is primarily attributed to concurrent hereditary retinal disease — particularly PRA — which is prevalent in the breed and predisposes the retina to detachment, especially post-operatively.<br><br>
+            <strong>Key points for Oreo specifically:</strong><br>
+            • Oreo has funduscopic changes consistent with PRA bilaterally. If PRA is confirmed on ERG, the post-phaco RD risk is substantially elevated — some studies cite rates of 5–15% in dogs with concurrent retinal degeneration vs. &lt;2% in structurally normal retinas.<br>
+            • The collie breeds as a group also have higher rates of vitreous degeneration, which further elevates risk.<br>
+            • ERG is critical before surgical planning — if scotopic responses are absent, phaco is unlikely to restore useful vision and the risk-benefit ratio shifts significantly.<br><br>
+            <strong>Recommendation for this patient:</strong> Await ERG results (booked 14 April) before proceeding. Discuss elevated RD risk explicitly with owner — include in informed consent if surgery proceeds. Consider OD only initially if proceeding.<br><br>
+            <em style="color:var(--text3);font-size:11px;">This answer is informed by Oreo's active patient record (breed, PRA suspected, ERG pending, bilateral cataract).</em>
+          </div>
+          <div class="msg-sources">
+            <span class="source-chip">Gelatt 5th ed. Ch.16</span>
+            <span class="source-chip">Vet Ophthalmol 2019;22(4)</span>
+            <span class="source-chip">ECVO Guidelines 2024</span>
+            <span class="source-chip">JAVCO 2021;34(2)</span>
+          </div>
+          <div class="msg-meta">Opti-Vet AI · patient-aware response</div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything — clinical, pharmacology, genetics, surgery, ECVO guidelines…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+        <button class="send-btn" onclick="sendChat()">Send ↑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: HED FORM GUIDE ═══════════════ -->
+<div id="page-hed" class="page">
+  <div style="padding:10px 20px;border-bottom:1px solid var(--border);background:var(--navy2);display:flex;align-items:center;gap:12px;flex-shrink:0;">
+    <div style="font-family:var(--serif);font-size:17px;color:var(--text);flex:1;">🏅 ECVO HED Online Form — Completion guide</div>
+    <div style="background:rgba(62,207,168,.1);border:1px solid rgba(62,207,168,.25);border-radius:8px;padding:5px 12px;font-size:11px;color:var(--teal);">📋 Patient: Oreo · Border Collie</div>
+    <a href="https://www.ecvo.eu" style="font-size:11px;color:var(--accent);text-decoration:none;">ecvo.eu ↗</a>
+  </div>
+  <div class="hed-layout">
+    <!-- Field navigator -->
+    <div class="hed-nav">
+      <div class="hed-nav-head">Certificate fields</div>
+      <div id="hed-nav-list"></div>
+    </div>
+    <!-- Content -->
+    <div class="hed-content" id="hed-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: JOURNAL ACCESS ═══════════════ -->
+<div id="page-journals" class="page">
+  <div class="journal-layout">
+
+    <div style="background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.2);border-radius:10px;padding:14px 16px;margin-bottom:20px;">
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">How Opti-Vet AI accesses literature</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.7;">The AI searches <strong style="color:var(--text);">PubMed / PMC, Europe PMC, Semantic Scholar, and Unpaywall</strong> in real time for free full-text papers and abstracts. For paywalled papers, the abstract is always available free. Upload Gelatt, Slatter, Gilger, or any PDF directly and the AI indexes the full text — this is the most powerful option for specialist textbooks.</div>
+    </div>
+
+    <div class="journal-section">
+      <div class="journal-section-title">Live sources — always on (free)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>PubMed / PMC</strong> — free full text for open-access papers; all abstracts. Primary search source.</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>Europe PMC</strong> — European complement to PubMed; includes ECVO-adjacent content.</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>Semantic Scholar</strong> — AI-indexed papers; free abstracts + some full text.</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>Unpaywall</strong> — finds legal free PDFs for paywalled papers automatically.</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>ECVO Manual (ecvo.eu)</strong> — Ch. 3, 6, 8 fetched live. Always current.</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>OMIA (omia.org)</strong> — Online Mendelian Inheritance in Animals; breed genetic data.</div>
+      </div>
+    </div>
+
+    <div class="journal-section">
+      <div class="journal-section-title">Priority journals — configured for Opti-Vet</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">22 journals configured across 4 categories. Full text available for open-access journals; abstracts always available via PubMed for all others. Toggle search priority per journal.</div>
+      <div id="journal-grid"></div>
+    </div>
+
+    <div class="journal-section">
+      <div class="journal-section-title">Upload your own reference sources</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Upload PDFs of Gelatt, Slatter, Gilger, formulary, or any paper. The AI indexes the full text and uses it for clinical suggestions, drug references, and breed data. All files stored locally — not shared externally.</div>
+      <div style="border:2px dashed var(--border2);border-radius:12px;padding:20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:all .15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)'">
+        <div style="font-size:28px;opacity:.3;margin-bottom:6px;">📂</div>
+        <div style="font-size:12px;color:var(--text2);font-weight:500;">Drop PDF / EPUB here, or click to browse</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:3px;">AI extracts and indexes on upload · Textbooks, papers, guidelines, formulary</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>Gelatt's Veterinary Ophthalmology 5th ed.</strong> — Indexed · 1,842 pages</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>Plumb's Veterinary Drug Handbook 10th ed.</strong> — Indexed · Drug dosing reference</div>
+        <div class="source-status"><div class="ss-dot ss-live"></div><strong>ECVO HED Guidelines (Ch. 3, 6, 8)</strong> — Live fetch from ecvo.eu</div>
+        <div class="source-status"><div class="ss-dot ss-limited"></div><strong>Gilger's Equine Ophthalmology 3rd ed.</strong> — Upload pending</div>
+        <div class="source-status"><div class="ss-dot ss-limited"></div><strong>Slatter's Fundamentals of Veterinary Ophthalmology</strong> — Upload pending</div>
+      </div>
+    </div>
+
+    <div class="journal-section">
+      <div class="journal-section-title">Add journals to your list</div>
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <input class="fi" style="flex:1;" placeholder="Journal name or ISSN — e.g. Veterinary Ophthalmology">
+        <button class="btn btn-primary btn-sm">Add</button>
+      </div>
+      <div style="font-size:11px;color:var(--text3);">Send your full journal list and I'll pre-configure all of them as priority search sources.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── PAGES ───
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='hed') initHed();
+  if(id==='journals') initJournals();
+}
+
+// ─── CONTEXT ───
+let ctx = 'patient';
+function setCtx(c){
+  ctx = c;
+  document.getElementById('ctx-patient-chip').classList.toggle('active', c==='patient');
+  document.getElementById('ctx-general-chip').classList.toggle('active', c==='general');
+  document.getElementById('ctx-badge').textContent = c==='patient' ? '📋 Oreo · Border Collie' : '🌐 General mode';
+  document.getElementById('ctx-badge').className = 'context-badge ' + (c==='patient'?'ctx-patient':'ctx-general');
+}
+function toggleContext(){ setCtx(ctx==='patient'?'general':'patient'); }
+
+// ─── CHAT ───
+const patientContext = {
+  name:'Oreo', breed:'Border Collie', age:'4y', sex:'M/N',
+  diagnoses:['Bilateral hereditary cataract (OD intermediate immature, OS late immature)','Suspected PRA (ERG pending)'],
+  meds:['Dorzolamide/Timolol OD BID','Cyclosporine 0.2% OS BID'],
+  alerts:['Tobramycin allergy','Mild MVD (cardiac)'],
+  pendingTests:['ERG — 14 Apr 2026','Genetic panel rcd2/rcd3 — results pending'],
+};
+
+// Breed-specific knowledge for patient-aware responses
+const breedKnowledge = {
+  'Border Collie':{
+    surgicalRisks:'Higher risk of post-phacoemulsification retinal detachment due to prevalent concurrent PRA. Vitreous degeneration also common.',
+    prognosisModifiers:'PRA concurrent with cataract significantly worsens visual prognosis post-surgery. ERG essential before surgical planning.',
+    anesthesia:'MDR1/ABCB1 mutation possible — check status before prescribing ivermectin-class drugs or other P-glycoprotein substrates.',
+    genetics:'rcd2, rcd3 (PRA); HSF4 (hereditary cataract); NHEJ1 (CEA); ABCB1 (MDR1). DNA tests available via Optigen, Animal Genetics.',
+  }
+};
+
+const aiResponses = {
+  'phaco RD risk': `<strong style="color:var(--coral);">⚠ Elevated RD risk — Border Collie</strong><span class="conf-inline ci-h">High confidence</span><br><br>Border Collies have elevated post-phacoemulsification retinal detachment risk, primarily due to concurrent PRA prevalence. With Oreo's suspected PRA:<br><br>• General canine post-phaco RD rate: ~1.5–3%<br>• With confirmed PRA: studies report 8–15% RD rate<br>• ERG is essential before surgery — absent scotopic responses indicate unlikely visual benefit<br><br><strong>For Oreo:</strong> Await ERG (14 Apr). If PRA confirmed, revise consent discussion and consider OD-only approach initially.<br><br><em style="font-size:11px;color:var(--text3);">Patient context applied: Oreo's breed, bilateral cataract, suspected PRA, and pending ERG.</em>`,
+};
+
+const chatHistory = [];
+
+function sendPrompt(text){
+  document.getElementById('chat-input').value = text;
+  sendChat();
+}
+
+function sendChat(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  addMessage('user', text);
+
+  // Simulate AI response with patient awareness
+  setTimeout(()=>{
+    let response = generateResponse(text);
+    addMessage('ai', response.text, response.sources);
+    input.style.height = 'auto';
+  }, 700);
+}
+
+function generateResponse(query){
+  const q = query.toLowerCase();
+  const isPatientCtx = ctx === 'patient';
+  const breed = patientContext.breed;
+  const bk = breedKnowledge[breed] || {};
+
+  if(q.includes('retinal detachment')||q.includes('rd risk')||q.includes('phaco')){
+    return {text: aiResponses['phaco RD risk'], sources:['Gelatt 5th ed. Ch.16','Vet Ophthalmol 2019;22(4)','ECVO 2024','JAVCO 2021']};
+  }
+  if(q.includes('prognosis')&&isPatientCtx){
+    return {text:`<strong style="color:var(--accent2);">Prognosis — Oreo</strong><span class="conf-inline ci-m">Medium confidence</span><br><br><strong>OD (right eye):</strong> Fair, pending ERG. If retinal function confirmed, phacoemulsification could restore useful vision. Success rate ~85–90% without concurrent retinal disease.<br><br><strong>OS (left eye):</strong> Guarded. Late immature cataract + more advanced fundus changes. Even with successful phaco, PRA-related vision loss will progress.<br><br><strong>Key modifying factors for this patient:</strong><br>• ${bk.prognosisModifiers}<br>• Mild MVD noted — anaesthesia risk to discuss with cardiologist pre-surgery<br>• Tobramycin allergy — avoid aminoglycosides perioperatively`,sources:['Gelatt 5th','ECVO Guidelines','Vet Ophthalmol 2022']};
+  }
+  if(q.includes('anaesth')||q.includes('anesthesia')){
+    return {text:`<strong>Anaesthesia considerations — Oreo</strong><span class="conf-inline ci-h">High confidence</span><br><br>• <strong style="color:var(--coral);">Mild MVD (grade II/VI):</strong> Inform anaesthetist. Avoid hypotension. Pre-anaesthetic cardiac assessment recommended. Avoid NSAIDs systemically.<br>• <strong style="color:var(--amber);">MDR1 status unknown:</strong> ${bk.anesthesia}<br>• <strong>Tobramycin allergy:</strong> Avoid all aminoglycosides including gentamicin — use fluoroquinolone or chloramphenicol alternatives for perioperative prophylaxis.<br>• IOP management: continue Dorzolamide/Timolol until morning of surgery — discuss with anaesthetist re: beta-blocker effects.`,sources:["Plumb's 10th","BSAVA Formulary","Vet Anaesthesia & Analgesia 2020"]};
+  }
+  if(q.includes('genetic')){
+    return {text:`<strong>Genetic testing — Border Collie</strong><span class="conf-inline ci-h">High confidence</span><br><br>${bk.genetics}<br><br><strong>For Oreo:</strong><br>• rcd2/rcd3 panel — already submitted (results pending)<br>• HSF4 cataract — recommend if not yet done<br>• MDR1/ABCB1 — recommend before any anaesthesia<br>• CEA/NHEJ1 — useful for breeding advice<br><br><strong>Laboratories:</strong> Optigen (Cornell), Animal Genetics (UK), Laboklin, Wisdom Panel.`,sources:['OMIA','ECVO Manual','Optigen.com']};
+  }
+  // General fallback
+  const patientNote = isPatientCtx ? `<br><br><em style="font-size:11px;color:var(--text3);">Context: Oreo (Border Collie, bilateral cataract + suspected PRA). Refine or ask a follow-up to get a patient-specific answer.</em>` : '';
+  return {text:`<strong>Opti-Vet AI</strong><span class="conf-inline ci-m">Searching…</span><br><br>I've noted your question. In the full connected version, I would search PubMed, ECVO guidelines, and your uploaded textbooks in real time to give you a grounded answer with citations.<br><br>For this prototype: try one of the quick prompts on the left for a pre-loaded clinical response.${patientNote}`,sources:['PubMed','ECVO','Gelatt 5th']};
+}
+
+function addMessage(role, html, sources=[]){
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = role==='user' ? escapeHtml(html) : html;
+  div.appendChild(bubble);
+  if(sources.length){
+    const sr = document.createElement('div');
+    sr.className = 'msg-sources';
+    sr.innerHTML = sources.map(s=>`<span class="source-chip">${s}</span>`).join('');
+    div.appendChild(sr);
+  }
+  const meta = document.createElement('div');
+  meta.className = 'msg-meta';
+  meta.textContent = role==='user' ? 'Dr. Arad · just now' : 'Opti-Vet AI · just now';
+  div.appendChild(meta);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function escapeHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function clearChat(){ document.getElementById('chat-messages').innerHTML=''; }
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded',()=>{
+  const inp = document.getElementById('chat-input');
+  if(inp) inp.addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+});
+
+// ─── HED GUIDE ───
+const hedFields = [
+  {num:'—', name:'Before you start', tag:'', content:{
+    title:'Before completing the ECVO online form',
+    steps:[
+      {n:1, text:'Ensure the animal is <strong>permanently identified</strong> — microchip or tattoo number must be recorded. The online form will require this.'},
+      {n:2, text:'<strong>Gonioscopy must be performed BEFORE mydriasis</strong> if indicated for the breed. Border Collie — gonioscopy is recommended. Do this first.'},
+      {n:3, text:'Perform <strong>slit-lamp examination before dilation</strong> — this is mandatory in Border Collies to detect PPM.'},
+      {n:4, text:'Have the animal\'s <strong>registration document</strong> or pedigree available for the form.'},
+      {n:5, text:'The certificate is valid for <strong>12 months</strong>. Annual re-examination recommended for breeding animals.'},
+    ],
+    warnings:['Do NOT write "pass" or "fail" anywhere on the form — ECVO does not use these terms.','Do NOT leave mandatory fields blank — use "Not examined" only if genuinely not performed.'],
+    breed:'Border Collie specific: CEA/CH, PRA, hereditary cataract, PPM, and distichiasis must all be examined and recorded.',
+  }},
+  {num:1, name:'Entropion', tag:'', content:{
+    title:'Field 1 — Entropion',
+    definition:'Inversion of the eyelid margin causing hairs to contact the ocular surface.',
+    howToFill:[
+      {n:1, text:'For each eye, select: <code>Unaffected</code> / <code>Affected</code> / <code>Not examined</code>'},
+      {n:2, text:'If affected: in the descriptive comments write the position — e.g. <code>lateral lower lid entropion OD</code>'},
+      {n:3, text:'Grade severity if asked: mild / moderate / severe'},
+    ],
+    example:'OD: Affected. Comment: "Lateral lower lid entropion, mild, grade 1. No corneal staining."',
+    advice:{cat:2,text:'Category 2 — breed with unaffected partner advised. Check breed club rules.'},
+    breedNote:'Not breed-specific for Border Collie. Mark Unaffected if not present.',
+    revisit:'Annual if used for breeding.',
+  }},
+  {num:3, name:'Distichiasis / ectopic cilia', tag:'recommended', content:{
+    title:'Field 3 — Distichiasis / Ectopic cilia',
+    definition:'Extra cilia arising from Meibomian gland openings (distichiasis) or emerging through palpebral conjunctiva (ectopic cilia).',
+    howToFill:[
+      {n:1, text:'Select <code>Unaffected</code> / <code>Affected</code> / <code>Not examined</code> for each eye'},
+      {n:2, text:'<strong>Do NOT write</strong> the number of hairs in the descriptive field — ECVO guidelines state no further detail is required beyond Affected/Unaffected'},
+      {n:3, text:'If both distichiasis AND ectopic cilia are present: tick "Affected" and specify which in comments: <code>distichiasis and ectopic cilia present OS</code>'},
+    ],
+    example:'OD: Unaffected. OS: Affected. Comment: "Distichiasis OS, 3 hairs at medial lower lid, contacting cornea."',
+    advice:{cat:2,text:'Category 2 — breeder\'s choice with advice to mate with unaffected animal.'},
+    breedNote:'Recommended examination in Border Collies. Mark carefully.',
+    revisit:'Annual for breeding animals.',
+  }},
+  {num:9, name:'Persistent pupillary membrane (PPM)', tag:'mandatory', content:{
+    title:'Field 9 — Persistent pupillary membrane (PPM)',
+    definition:'Remnants of embryological vascular network in the anterior chamber. May attach iris-to-iris, iris-to-cornea, or iris-to-lens.',
+    howToFill:[
+      {n:1, text:'<strong>Must examine before mydriasis</strong> at the slit lamp'},
+      {n:2, text:'Select <code>Unaffected</code> / <code>Affected</code> / <code>Not examined</code>'},
+      {n:3, text:'If affected: specify type in comments — iris-to-iris / iris-to-cornea / iris-to-lens. The type determines the advice category.'},
+      {n:4, text:'Iris-to-iris (least severe) → Category 1. Iris-to-cornea or iris-to-lens → Category 2 or 3 depending on severity.'},
+    ],
+    example:'OD: Unaffected. OS: Affected. Comment: "PPM OS, iris-to-iris strands, 2 threads, no corneal or lenticular involvement."',
+    advice:{cat:2,text:'Category 2 for iris-to-cornea/lens. Category 1 for iris-to-iris only.'},
+    breedNote:'Mandatory in Border Collies. Examine at slit lamp before dilation.',
+    revisit:'Annual.',
+  }},
+  {num:10, name:'Cataract (hereditary)', tag:'mandatory', content:{
+    title:'Field 10 — Cataract (hereditary / presumed hereditary)',
+    definition:'Opacity in the lens that is known or presumed to be hereditary in origin. This is the most common field you will complete for Border Collies.',
+    howToFill:[
+      {n:1, text:'Select <code>Affected</code> for OD and/or OS if hereditary cataract is present'},
+      {n:2, text:'In descriptive comments: specify <strong>location</strong> (posterior subcapsular, cortical, nuclear, anterior polar) and <strong>stage</strong> (incipient, immature, mature, hypermature)'},
+      {n:3, text:'For Oreo: OD → <code>intermediate immature, posterior subcapsular</code> · OS → <code>late immature, nuclear sclerosis + posterior subcapsular</code>'},
+      {n:4, text:'<strong>Do NOT tick as hereditary cataract</strong> if secondary to another cause (e.g. secondary to PRA, PPM, trauma). In that case write: <code>secondary cataract, non-hereditary — secondary to PRA</code>'},
+      {n:5, text:'You can draw cataract position on the lens diagram in the online form — mark anterior and posterior pole circles'},
+    ],
+    example:'OD: Affected. Comment: "Hereditary cataract OD, posterior subcapsular, intermediate immature stage." OS: Affected. Comment: "Hereditary cataract OS, nuclear sclerosis + posterior subcapsular, late immature stage."',
+    advice:{cat:3,text:'Category 3 — NO BREEDING from affected animal, its parents, or offspring. This is firm ECVO policy for hereditary cataract in dogs.'},
+    breedNote:'Mandatory in Border Collies. HSF4 gene mutation confirmed in BC. Genetic testing strongly recommended alongside ECVO examination.',
+    revisit:'Annual — cataract progresses and stage must be updated.',
+    aiNote:'For Oreo: Both eyes are affected. Category 3 applies. Make sure to note that secondary cataract due to PRA should NOT be ticked here — only primary hereditary cataract.',
+  }},
+  {num:11, name:'Cataract (congenital)', tag:'', content:{
+    title:'Field 11 — Cataract (congenital)',
+    definition:'Cataracts diagnosed between birth and 12 weeks of age, or with distinct indication of congenital origin (e.g. adjacent to PPM strands).',
+    howToFill:[
+      {n:1, text:'Only tick this field if cataract was <strong>confirmed before 12 weeks of age</strong>, OR if there is clear evidence of congenital origin'},
+      {n:2, text:'Do NOT use this field for cataracts that developed later in life — use field 10 (hereditary) instead'},
+      {n:3, text:'If a cataract is found adjacent to PPM strands: tick field 10 as "Unaffected" and write in comments: <code>cataract adjacent to PPM OS — congenital, non-hereditary</code>'},
+    ],
+    example:'OD: Unaffected. OS: Affected. Comment: "Congenital cataract OS, cortical opacity adjacent to PPM strand, non-hereditary origin."',
+    advice:{cat:3,text:'Category 3 for true congenital hereditary cataracts.'},
+    breedNote:'Not the primary cataract field for Border Collies — use field 10.',
+    revisit:'Annual.',
+  }},
+  {num:14, name:'CEA / Choroidal hypoplasia', tag:'mandatory', content:{
+    title:'Field 14 — Collie Eye Anomaly (CEA) / Choroidal hypoplasia (CH)',
+    definition:'Congenital bilateral developmental abnormality of choroid and sclera. Ranges from mild CH to coloboma and retinal detachment.',
+    howToFill:[
+      {n:1, text:'This is a <strong>mandatory field for Border Collies</strong>'},
+      {n:2, text:'Use indirect ophthalmoscopy ± slit lamp to examine the fundus for CH (loss of choroidal vessels lateral to optic disc) and coloboma'},
+      {n:3, text:'Select <code>Unaffected</code> / <code>Affected</code> / <code>Not examined</code>'},
+      {n:4, text:'If affected: specify in comments — CH only, or CH + coloboma, or retinal detachment. Location: <code>lateral to optic disc OD</code>'},
+      {n:5, text:'<strong>Important:</strong> CEA can be "go normal" — mild CH may become invisible once pigmentation develops (>8 weeks). A "not examined" in an adult is acceptable if not done as a puppy.'},
+    ],
+    example:'OD: Unaffected. OS: Unaffected. Comment: "No choroidal hypoplasia or coloboma detected bilaterally."',
+    advice:{cat:3,text:'Category 3 — NO BREEDING from affected animal, its parents, or offspring.'},
+    breedNote:'Mandatory in Border Collies. NHEJ1 gene mutation. DNA test available.',
+    revisit:'Annual.',
+    aiNote:'For Oreo: CEA not separately documented in today\'s exam. Confirm this was assessed — mark "Not examined" if not done separately today.',
+  }},
+  {num:16, name:'PRA — Progressive Retinal Atrophy', tag:'mandatory', content:{
+    title:'Field 16 — Retinal Degeneration / Progressive Retinal Atrophy (PRA)',
+    definition:'Bilateral hereditary degeneration of photoreceptors, progressing to blindness. Fundus changes include tapetal hyperreflectivity, vessel attenuation, and optic disc pallor.',
+    howToFill:[
+      {n:1, text:'Select <code>Affected</code> if fundus changes consistent with PRA are present, even if suspected and not yet confirmed by ERG/genetics'},
+      {n:2, text:'If ERG or genetic testing has been done: mention result in comments — <code>ERG: absent scotopic b-wave bilateral. PRA confirmed.</code>'},
+      {n:3, text:'If suspected only: write in comments — <code>fundus changes consistent with PRA bilaterally; ERG pending. See also field 18.</code>'},
+      {n:4, text:'Specify type if known: <code>PRA-rcd3, Border Collie</code> or <code>PRA, type unspecified pending genetic confirmation</code>'},
+      {n:5, text:'<strong>Do NOT tick</strong> field 10 as hereditary cataract if the cataract is secondary to PRA — instead write in comments: <code>cataract secondary to PRA, non-hereditary</code>'},
+    ],
+    example:'OD: Affected. Comment: "Peripheral tapetal hyporeflectivity consistent with early PRA OD. ERG pending (booked 14 Apr 2026). Genetic panel rcd2/rcd3 submitted." OS: Affected. Comment: "Diffuse tapetal hyporeflectivity, mild vessel attenuation OS. PRA suspected — ERG + genetics pending."',
+    advice:{cat:3,text:'Category 3 — NO BREEDING from affected animal, its parents, or offspring. No exceptions.'},
+    breedNote:'Mandatory in Border Collies. rcd2 and rcd3 loci. ERG is strongly recommended to confirm before issuing certificate.',
+    revisit:'If suspected: revisit when ERG/genetics results available. Update certificate.',
+    aiNote:'For Oreo: both eyes have fundus changes. Mark Affected both eyes with "suspected" qualifier. Update when ERG results available.',
+  }},
+  {num:18, name:'Other KP-HEDs', tag:'', content:{
+    title:'Field 18 — Other (specify in comments)',
+    definition:'For known or presumed hereditary conditions not listed in fields 1–17. Use ECVO definition names from Chapter 5 exactly.',
+    howToFill:[
+      {n:1, text:'Use this field if there are <strong>more than two additional KP-HEDs</strong> to report — write "multiple other KP-HEDs" and specify in comments'},
+      {n:2, text:'Use exact ECVO definition names — find these in ECVO Manual Chapter 5'},
+      {n:3, text:'For ERG results: you can mention ERG findings here — <code>ERG: reduced scotopic responses bilaterally, consistent with PRA</code>'},
+    ],
+    example:'Field 18: Affected. Comment: "ERG performed (external lab) — markedly reduced scotopic responses bilaterally. Values: DA 3.0 OD 45 μV, OS 28 μV (ref >200 μV)."',
+    advice:{cat:null,text:'Advice depends on the specific condition mentioned.'},
+    breedNote:'Use for ERG result documentation and any unlisted breed-specific findings.',
+  }},
+  {num:'G', name:'Gonioscopy', tag:'recommended', content:{
+    title:'Gonioscopy — recording in the online form',
+    definition:'Assessment of iridocorneal angle using a gonioscopic lens. Must be performed BEFORE mydriasis.',
+    howToFill:[
+      {n:1, text:'Tick the <strong>Gonioscopy performed</strong> checkbox in the online form'},
+      {n:2, text:'Record ICA width: <code>Open</code> (PL length ≥ ⅓ distance PL-to-cornea) / <code>Narrow</code> / <code>Closed</code>'},
+      {n:3, text:'Record pectinate ligament type: PL (thin/filamentous) / Fibrae latae (FL) / Laminae (LA)'},
+      {n:4, text:'Record flow holes: present / absent'},
+      {n:5, text:'Write full description in comments: <code>Gonioscopy OD: ICA open, PL thin/filamentous, flow holes present. OS: ICA open, PL thin/filamentous, flow holes present bilaterally.</code>'},
+    ],
+    example:'Gonioscopy performed. OD: ICA open, PL thin/filamentous throughout 360°, flow holes present. OS: ICA open, PL thin/filamentous, flow holes present.',
+    advice:{cat:null,text:'Grading determines glaucoma risk — severe narrowing or laminae = higher risk = breed with caution.'},
+    breedNote:'Recommended in Border Collies. Check ECVO breed list for primary glaucoma concerns.',
+    revisit:'Annual if abnormal. Can omit if consistently normal.',
+  }},
+];
+
+let activeHedField = hedFields[0];
+
+function initHed(){
+  const nav = document.getElementById('hed-nav-list');
+  if(!nav||nav.innerHTML) return;
+  nav.innerHTML = hedFields.map((f,i)=>`
+    <div class="hed-item ${i===0?'active':''}" onclick="showHedField(${i},this)">
+      <div class="hed-num">${f.num==='-'?'●':f.num==='-'?'':typeof f.num==='number'?f.num:f.num}</div>
+      <div class="hed-name">${f.name}${f.tag==='mandatory'?'<span class="hed-tag ht-mandatory">Mandatory</span>':f.tag==='recommended'?'<span class="hed-tag ht-recommended">Recommended</span>':''}</div>
+    </div>`).join('');
+  showHedField(0, nav.querySelector('.hed-item'));
+}
+
+function showHedField(idx, el){
+  document.querySelectorAll('.hed-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const f = hedFields[idx];
+  const c = f.content;
+  const content = document.getElementById('hed-content');
+
+  let html = `<div class="hed-guide-card">
+    <div class="hgc-head">
+      <span>${c.title}</span>
+      ${f.tag==='mandatory'?'<span class="hed-tag ht-mandatory">★ Mandatory — Border Collie</span>':f.tag==='recommended'?'<span class="hed-tag ht-recommended">Recommended</span>':''}
+    </div>
+    <div class="hgc-body">`;
+
+  if(c.definition) html+=`<div style="font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:12px;padding:8px 12px;background:var(--navy3);border-radius:8px;">${c.definition}</div>`;
+
+  if(c.steps){
+    html+=`<div style="margin-bottom:12px;">`;
+    c.steps.forEach(s=>{ html+=`<div class="instruction-step"><div class="step-num">${s.n}</div><div class="step-text">${s.text}</div></div>`; });
+    html+=`</div>`;
+  }
+  if(c.howToFill){
+    html+=`<div style="margin-bottom:12px;"><div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">How to fill in the online form</div>`;
+    c.howToFill.forEach(s=>{ html+=`<div class="instruction-step"><div class="step-num">${s.n}</div><div class="step-text">${s.text}</div></div>`; });
+    html+=`</div>`;
+  }
+  if(c.example){
+    html+=`<div class="example-box"><div class="example-label">Example — what to write in the online form</div>${c.example}</div>`;
+  }
+  if(c.warnings){
+    c.warnings.forEach(w=>{ html+=`<div class="warn-box">⚠ ${w}</div>`; });
+  }
+  if(c.breed){
+    html+=`<div class="breed-box">🐕 Border Collie: ${c.breed}</div>`;
+  }
+  if(c.breedNote){
+    html+=`<div class="breed-box" style="margin-top:8px;">🐕 ${c.breedNote}</div>`;
+  }
+  if(c.aiNote){
+    html+=`<div style="background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:11px;color:var(--text2);"><strong style="color:var(--accent);">🤖 AI note for Oreo:</strong> ${c.aiNote}</div>`;
+  }
+  if(c.advice){
+    const col = c.advice.cat===1?'ar-1':c.advice.cat===2?'ar-2':c.advice.cat===3?'ar-3':'';
+    const dotCol = c.advice.cat===1?'var(--teal)':c.advice.cat===2?'var(--amber)':c.advice.cat===3?'var(--coral)':'var(--text3)';
+    if(c.advice.cat) html+=`<div class="advice-row ${col}" style="margin-top:10px;"><div class="ar-dot" style="background:${dotCol};"></div><div><strong>Category ${c.advice.cat}</strong> — ${c.advice.text}</div></div>`;
+  }
+  if(c.revisit){
+    html+=`<div class="ok-box" style="margin-top:8px;">🔄 Revisit: ${c.revisit}</div>`;
+  }
+
+  html+=`</div></div>`;
+  content.innerHTML = html;
+}
+
+// ─── JOURNALS ───
+const journals = [
+  // ── Veterinary ophthalmology (primary) ──
+  {name:'Veterinary Ophthalmology', abbr:'Vet Ophthalmol', access:'abstract+oa', cat:'Veterinary ophthalmology'},
+  {name:'Journal of the American College of Veterinary Ophthalmologists (JAVCO)', abbr:'JAVCO', access:'abstract+oa', cat:'Veterinary ophthalmology'},
+  {name:'Current Eye Research', abbr:'Curr Eye Res', access:'abstract', cat:'Veterinary ophthalmology'},
+  {name:'Experimental Eye Research', abbr:'Exp Eye Res', access:'abstract+oa', cat:'Veterinary ophthalmology'},
+  {name:'Investigative Ophthalmology & Visual Science', abbr:'IOVS', access:'fulltext', cat:'Veterinary ophthalmology'},
+  {name:'Translational Vision Science & Technology', abbr:'TVST', access:'fulltext', cat:'Veterinary ophthalmology'},
+  // ── General veterinary ──
+  {name:'Journal of Small Animal Practice', abbr:'JSAP', access:'abstract', cat:'General veterinary'},
+  {name:'Journal of the American Animal Hospital Association', abbr:'JAAHA', access:'abstract+oa', cat:'General veterinary'},
+  {name:'Journal of the American Veterinary Medical Association', abbr:'JAVMA', access:'abstract', cat:'General veterinary'},
+  {name:'Veterinary Record', abbr:'Vet Rec', access:'abstract', cat:'General veterinary'},
+  {name:'The Veterinary Journal', abbr:'Vet J', access:'abstract', cat:'General veterinary'},
+  {name:'BMC Veterinary Research', abbr:'BMC Vet Res', access:'fulltext', cat:'General veterinary'},
+  {name:'American Journal of Veterinary Research', abbr:'AJVR', access:'abstract', cat:'General veterinary'},
+  // ── Specialist veterinary ──
+  {name:'Journal of Veterinary Internal Medicine', abbr:'JVIM', access:'abstract+oa', cat:'Specialist veterinary'},
+  {name:'Journal of Feline Medicine and Surgery', abbr:'JFMS', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Journal of Veterinary Emergency and Critical Care', abbr:'JVECC', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Veterinary Anaesthesia and Analgesia', abbr:'Vet Anaesth Analg', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Equine Veterinary Journal', abbr:'EVJ', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Veterinary Immunology and Immunopathology', abbr:'Vet Immunol Immunopathol', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Veterinary and Comparative Oncology', abbr:'Vet Comp Oncol', access:'abstract', cat:'Specialist veterinary'},
+  {name:'Veterinary Pathology', abbr:'Vet Pathol', access:'abstract+oa', cat:'Specialist veterinary'},
+  {name:'Veterinary Radiology and Ultrasound', abbr:'Vet Radiol Ultrasound', access:'abstract', cat:'Specialist veterinary'},
+  // ── Open access / multidisciplinary ──
+  {name:'PLOS ONE', abbr:'PLoS ONE', access:'fulltext', cat:'Open access', url:'www.plosone.org'},
+];
+
+function initJournals(){
+  const grid = document.getElementById('journal-grid');
+  if(!grid||grid.innerHTML) return;
+
+  const categories = [...new Set(journals.map(j=>j.cat))];
+  grid.style.display = 'block';
+
+  grid.innerHTML = categories.map(cat=>{
+    const catJournals = journals.filter(j=>j.cat===cat);
+    const catColor = cat==='Veterinary ophthalmology'?'var(--accent2)':cat==='Open access / multidisciplinary'?'var(--teal)':cat==='Specialist veterinary'?'var(--amber)':'var(--text2)';
+    return `<div style="margin-bottom:20px;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:${catColor};margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);">${cat}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+        ${catJournals.map(j=>{
+          const accessLabel = j.access==='fulltext'
+            ? '<span class="journal-access ja-free">● Full text (open access)</span>'
+            : j.access==='abstract+oa'
+            ? '<span class="journal-access ja-abstract">● Abstracts + some full text</span>'
+            : '<span class="journal-access ja-abstract">● Abstracts via PubMed</span>';
+          const urlHtml = j.url ? `<a href="https://${j.url}" style="font-size:9px;color:var(--accent);text-decoration:none;">${j.url} ↗</a>` : '';
+          return `<div class="journal-card">
+            <div class="journal-name">${j.name}</div>
+            <div style="font-size:10px;color:var(--text3);">${j.abbr}</div>
+            ${accessLabel}
+            ${urlHtml}
+            <label class="journal-toggle" style="cursor:pointer;" onclick="this.querySelector('.toggle-track').classList.toggle('on')">
+              <div class="toggle-track on"><div class="toggle-knob"></div></div>
+              <span>Search priority</span>
+            </label>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

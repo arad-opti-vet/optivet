@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opti-Vet — Surgery</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1628;--navy2:#132035;--navy3:#1C2F4A;--panel:#162238;
+  --border:rgba(100,160,255,0.12);--border2:rgba(100,160,255,0.22);
+  --accent:#4A9EFF;--accent2:#7DC4FF;--teal:#3ECFA8;--amber:#F0A83A;
+  --coral:#E8615A;--green:#4EC98A;--purple:#9B7FE8;--red:#E8615A;
+  --text:#E8EFF8;--text2:#8FA8C8;--text3:#526480;
+  --mono:'DM Mono',monospace;--serif:'DM Serif Display',serif;--sans:'Outfit',sans-serif;
+  --r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--navy);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+.btn{padding:6px 14px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:#6ab4ff;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.btn-teal{background:rgba(62,207,168,.15);color:var(--teal);border:1px solid rgba(62,207,168,.3);}
+.btn-amber{background:rgba(240,168,58,.15);color:var(--amber);border:1px solid rgba(240,168,58,.3);}
+.btn-coral{background:rgba(232,97,90,.18);color:var(--coral);border:1px solid rgba(232,97,90,.35);}
+.btn-purple{background:rgba(155,127,232,.15);color:var(--purple);border:1px solid rgba(155,127,232,.3);}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.btn-xs{padding:3px 8px;font-size:10px;}
+.fi{background:var(--navy3);border:1px solid var(--border);border-radius:var(--r);padding:7px 11px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;width:100%;transition:border .15s;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--text3);}
+textarea.fi{resize:vertical;line-height:1.55;}
+.lbl{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:4px;}
+.tag{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap;}
+
+/* LAYOUT */
+.topbar{padding:10px 20px;border-bottom:1px solid var(--border);background:var(--navy2);display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap;}
+.topbar-title{font-family:var(--serif);font-size:17px;color:var(--text);flex:1;}
+.topbar-title span{color:var(--accent2);font-style:italic;}
+.workspace{display:grid;grid-template-columns:220px 1fr 280px;flex:1;overflow:hidden;}
+
+/* SIDEBAR NAV */
+.surg-nav{border-right:1px solid var(--border);background:var(--navy2);overflow-y:auto;display:flex;flex-direction:column;}
+.surg-nav-head{padding:12px 14px;border-bottom:1px solid var(--border);}
+.surg-nav-title{font-size:11px;font-weight:600;color:var(--text2);}
+.surg-nav-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+.nav-section-lbl{padding:10px 14px 4px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:12px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all .15s;}
+.nav-item:hover{color:var(--text);background:rgba(74,158,255,.05);}
+.nav-item.active{color:var(--accent2);background:rgba(74,158,255,.1);border-left-color:var(--accent);}
+.nav-item-icon{font-size:14px;flex-shrink:0;}
+.nav-status{margin-left:auto;width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ns-done{background:var(--teal);}
+.ns-partial{background:var(--amber);}
+.ns-empty{background:var(--border2);border:1px solid var(--text3);}
+
+/* MAIN CONTENT */
+.surg-main{overflow-y:auto;padding:20px;}
+.surg-section{background:var(--panel);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:visible;}
+.surg-section-head{padding:10px 16px;background:var(--navy3);border-bottom:1px solid var(--border);border-radius:var(--rl) var(--rl) 0 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.surg-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);display:flex;align-items:center;gap:7px;}
+.surg-body{padding:14px 16px;}
+.field-grid{display:grid;gap:10px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr;}
+
+/* EYE SELECTOR */
+.eye-sel{display:flex;gap:6px;}
+.eye-btn{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:var(--sans);transition:all .15s;}
+.eye-btn.sel-od{background:rgba(74,158,255,.2);border-color:var(--accent);color:var(--accent2);}
+.eye-btn.sel-os{background:rgba(62,207,168,.15);border-color:var(--teal);color:var(--teal);}
+.eye-btn.sel-ou{background:rgba(155,127,232,.15);border-color:var(--purple);color:var(--purple);}
+
+/* TOGGLE CHECKBOX */
+.check-row{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12px;color:var(--text2);cursor:pointer;}
+.check-row input{accent-color:var(--teal);width:15px;height:15px;cursor:pointer;flex-shrink:0;}
+.check-row.warning input{accent-color:var(--coral);}
+
+/* COMPLICATION CHIPS */
+.complication-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.comp-chip{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text3);font-size:11px;cursor:pointer;transition:all .15s;font-family:var(--sans);}
+.comp-chip:hover{border-color:var(--coral);color:var(--coral);}
+.comp-chip.selected{background:rgba(232,97,90,.15);border-color:var(--coral);color:var(--coral);}
+
+/* POST-OP TABLE */
+.postop-table{width:100%;border-collapse:collapse;font-size:11px;}
+.postop-table th{padding:7px 10px;background:var(--navy3);font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);text-align:left;}
+.postop-table td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.postop-table tr:last-child td{border-bottom:none;}
+.postop-table input{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:11px;outline:none;text-align:center;}
+.iop-flag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;}
+.iop-high{background:var(--coral);}
+.iop-low{background:var(--accent);}
+.iop-ok{background:var(--teal);}
+
+/* IOP TREND MINI CHART */
+.trend-bar-row{display:flex;align-items:flex-end;gap:4px;height:50px;}
+.trend-bar{width:24px;border-radius:3px 3px 0 0;transition:height .3s;position:relative;cursor:pointer;}
+.trend-bar:hover::after{content:attr(title);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--border2);padding:3px 7px;border-radius:5px;font-size:10px;color:var(--text);white-space:nowrap;font-family:var(--sans);}
+.trend-lbl{font-size:9px;color:var(--text3);text-align:center;margin-top:3px;font-family:var(--mono);}
+
+/* AI PANEL */
+.ai-panel{border-left:1px solid var(--border);background:var(--navy2);overflow-y:auto;display:flex;flex-direction:column;}
+.ai-panel-head{padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text2);}
+.ai-scroll{padding:12px;flex:1;}
+.ai-block{margin-bottom:12px;}
+.ai-block-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.ai-card{border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:11px;line-height:1.6;}
+.ai-card.red{background:rgba(232,97,90,.1);border:1px solid rgba(232,97,90,.3);color:#ffa09a;}
+.ai-card.amber{background:rgba(240,168,58,.08);border:1px solid rgba(240,168,58,.25);color:var(--amber);}
+.ai-card.teal{background:rgba(62,207,168,.07);border:1px solid rgba(62,207,168,.2);color:var(--teal);}
+.ai-card.blue{background:rgba(74,158,255,.08);border:1px solid rgba(74,158,255,.2);color:var(--text2);}
+.ai-card.purple{background:rgba(155,127,232,.08);border:1px solid rgba(155,127,232,.2);color:var(--purple);}
+.ai-card-lbl{font-size:9px;font-weight:700;letter-spacing:.5px;margin-bottom:4px;}
+.conf{display:inline-block;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700;margin-left:5px;}
+.conf-h{background:rgba(78,201,138,.15);color:var(--green);}
+.conf-m{background:rgba(240,168,58,.12);color:var(--amber);}
+
+/* STATUS */
+.status-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.status-btn{padding:5px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:var(--sans);transition:all .15s;}
+.status-btn.sel-planned{background:rgba(74,158,255,.15);border-color:var(--accent);color:var(--accent2);}
+.status-btn.sel-performed{background:rgba(78,201,138,.15);border-color:var(--teal);color:var(--teal);}
+.status-btn.sel-aborted{background:rgba(232,97,90,.15);border-color:var(--coral);color:var(--coral);}
+
+/* DIVIDER */
+.section-divider{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:8px 0 4px;border-bottom:1px solid var(--border);margin-bottom:10px;font-weight:600;}
+
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title">🏥 Surgery — <span>Oreo · Border Collie · OD</span></div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span style="font-size:11px;color:var(--text3);">Status:</span>
+    <div class="status-row" style="margin:0;">
+      <button class="status-btn" onclick="selStatus('planned',this)">Planned</button>
+      <button class="status-btn sel-performed" onclick="selStatus('performed',this)">Performed</button>
+      <button class="status-btn" onclick="selStatus('aborted',this)">Aborted</button>
+    </div>
+  </div>
+  <button class="btn btn-teal btn-sm">📄 Surgical report</button>
+  <button class="btn btn-primary btn-sm">💾 Save</button>
+</div>
+
+<div class="workspace">
+
+<!-- NAV SIDEBAR -->
+<div class="surg-nav">
+  <div class="surg-nav-head">
+    <div class="surg-nav-title">Surgical record</div>
+    <div class="surg-nav-sub">Oreo · 24 Mar 2026</div>
+  </div>
+  <div class="nav-section-lbl">Procedures</div>
+  <div class="nav-item active" onclick="showSection('phaco',this)">
+    <span class="nav-item-icon">💎</span>Phacoemulsification
+    <div class="nav-status ns-partial"></div>
+  </div>
+  <div class="nav-item" onclick="showSection('vitrectomy',this)">
+    <span class="nav-item-icon">🔬</span>Vitrectomy
+    <div class="nav-status ns-empty"></div>
+  </div>
+  <div class="nav-item" onclick="showSection('gonioimplant',this)">
+    <span class="nav-item-icon">🔩</span>Gonioimplant
+    <div class="nav-status ns-empty"></div>
+  </div>
+  <div class="nav-item" onclick="showSection('cpc',this)">
+    <span class="nav-item-icon">⚡</span>CPC / Cyclophoto
+    <div class="nav-status ns-empty"></div>
+  </div>
+  <div class="nav-item" onclick="showSection('other',this)">
+    <span class="nav-item-icon">➕</span>Other procedures
+    <div class="nav-status ns-empty"></div>
+  </div>
+  <div class="nav-section-lbl">Post-operative</div>
+  <div class="nav-item" onclick="showSection('postop',this)">
+    <span class="nav-item-icon">📊</span>Post-op monitoring
+    <div class="nav-status ns-partial"></div>
+  </div>
+  <div class="nav-item" onclick="showSection('report',this)">
+    <span class="nav-item-icon">📄</span>Surgical report
+    <div class="nav-status ns-empty"></div>
+  </div>
+  <div class="nav-section-lbl">Previous surgeries</div>
+  <div style="padding:10px 14px;font-size:11px;color:var(--text3);font-style:italic;">No previous surgeries on record</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="surg-main" id="surg-main">
+
+  <!-- ═══ PHACOEMULSIFICATION ═══ -->
+  <div id="sec-phaco">
+
+    <!-- Core metadata -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">💎 Phacoemulsification — core details</div>
+      </div>
+      <div class="surg-body">
+        <div class="field-grid g3" style="margin-bottom:12px;">
+          <div><label class="lbl">Date & time</label><input class="fi" value="24 Mar 2026 · 09:00"></div>
+          <div>
+            <label class="lbl">Eye</label>
+            <div class="eye-sel" id="phaco-eye">
+              <button class="eye-btn sel-od" onclick="selEye('phaco-eye','od',this)">OD</button>
+              <button class="eye-btn" onclick="selEye('phaco-eye','os',this)">OS</button>
+              <button class="eye-btn" onclick="selEye('phaco-eye','ou',this)">OU</button>
+            </div>
+          </div>
+          <div><label class="lbl">Primary surgeon</label><input class="fi" value="Dr. Dikla Arad"></div>
+          <div><label class="lbl">Assistant(s)</label><input class="fi" placeholder="Name(s) or N/A"></div>
+          <div><label class="lbl">Indication</label>
+            <select class="fi"><option>Hereditary cataract</option><option>Congenital cataract</option><option>Traumatic cataract</option><option>Secondary cataract</option><option>Other</option></select>
+          </div>
+          <div><label class="lbl">Linked diagnosis</label><input class="fi" value="Bilateral hereditary cataract — OD"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phaco parameters -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">⚡ Phaco energy & parameters</div>
+      </div>
+      <div class="surg-body">
+        <div class="field-grid g4" style="margin-bottom:12px;">
+          <div><label class="lbl">Total phaco time (sec)</label><input class="fi" placeholder="e.g. 42" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Cumulative dissipated energy (CDE)</label><input class="fi" placeholder="e.g. 8.4" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Max power used (%)</label><input class="fi" placeholder="e.g. 60" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Phaco mode</label>
+            <select class="fi"><option>Continuous</option><option>Pulse</option><option>Burst</option><option>Torsional</option></select>
+          </div>
+          <div><label class="lbl">I/A time (sec)</label><input class="fi" placeholder="e.g. 65" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Total fluid used (ml)</label><input class="fi" placeholder="e.g. 180" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Incision type</label>
+            <select class="fi"><option>Clear corneal (temporal)</option><option>Clear corneal (superior)</option><option>Limbal</option><option>Scleral tunnel</option></select>
+          </div>
+          <div><label class="lbl">Incision size (mm)</label><input class="fi" placeholder="e.g. 2.8" style="font-family:var(--mono);"></div>
+        </div>
+        <div class="field-grid g3">
+          <div><label class="lbl">Capsulorhexis diameter (mm)</label><input class="fi" placeholder="e.g. 5.5" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Nucleus technique</label>
+            <select class="fi"><option>Divide & conquer</option><option>Stop & chop</option><option>Phaco chop</option><option>One-handed</option><option>Other</option></select>
+          </div>
+          <div><label class="lbl">One or two-handed?</label>
+            <select class="fi"><option>Two-handed</option><option>One-handed</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viscoelastic -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">🧫 Viscoelastic (OVD)</div>
+      </div>
+      <div class="surg-body">
+        <div class="field-grid g3">
+          <div><label class="lbl">OVD make / type</label><input class="fi" placeholder="e.g. Healon GV (dispersive)"></div>
+          <div><label class="lbl">Volume used (%)</label><input class="fi" placeholder="e.g. 75%" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Second OVD (if used)</label><input class="fi" placeholder="e.g. Viscoat (dispersive)"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label class="check-row"><input type="checkbox"> Soft-shell technique used</label>
+          <label class="check-row"><input type="checkbox" checked> OVD fully removed at close</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- IOL -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">🔭 IOL — Intraocular lens</div>
+      </div>
+      <div class="surg-body">
+        <div style="margin-bottom:10px;">
+          <label class="check-row"><input type="checkbox" id="iol-implanted" checked onchange="toggleIol(this)"> IOL implanted</label>
+          <label class="check-row"><input type="checkbox"> Aphakic (no IOL) — specify reason below</label>
+        </div>
+        <div id="iol-details">
+          <div class="field-grid g4" style="margin-bottom:10px;">
+            <div><label class="lbl">IOL make / brand</label><input class="fi" placeholder="e.g. ACRIVET 41E"></div>
+            <div><label class="lbl">IOL model</label><input class="fi" placeholder="e.g. AcriLens 41E"></div>
+            <div><label class="lbl">IOL power (diopters)</label><input class="fi" placeholder="e.g. +41.0 D" style="font-family:var(--mono);"></div>
+            <div><label class="lbl">IOL size (mm)</label><input class="fi" placeholder="e.g. 13.0" style="font-family:var(--mono);"></div>
+          </div>
+          <div class="field-grid g3">
+            <div><label class="lbl">Optic diameter (mm)</label><input class="fi" placeholder="e.g. 6.0" style="font-family:var(--mono);"></div>
+            <div><label class="lbl">IOL material</label>
+              <select class="fi"><option>Acrylic (hydrophobic)</option><option>Acrylic (hydrophilic)</option><option>PMMA</option><option>Silicone</option></select>
+            </div>
+            <div><label class="lbl">IOL placement</label>
+              <select class="fi"><option>In-the-bag (capsular)</option><option>Sulcus</option><option>ACIOL</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intraop complications -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">⚠️ Intraoperative complications</div>
+      </div>
+      <div class="surg-body">
+        <label class="check-row"><input type="checkbox" id="no-complications" onchange="toggleComplications(this)"> No complications</label>
+        <div id="complication-area" style="margin-top:10px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Select all that occurred:</div>
+          <div class="complication-grid">
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Posterior capsular rupture (PCR)</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Vitreous loss</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Zonular dialysis</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Dropped nucleus</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Suprachoroidal haemorrhage</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Iris prolapse</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Corneal burn</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Wound leak</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Anterior vitrectomy required</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">IOL repositioned</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">IOL not implanted (reason below)</button>
+          </div>
+          <div style="margin-top:10px;"><label class="lbl">Complication details / management</label>
+            <textarea class="fi" rows="2" placeholder="Describe management of any complication…"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intracameral injections -->
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">💉 Intracameral injections & aqueocentesis</div>
+      </div>
+      <div class="surg-body">
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+          <label class="check-row"><input type="checkbox" checked> Intracameral cefuroxime (0.1ml 1mg/0.1ml)</label>
+          <label class="check-row"><input type="checkbox"> Intracameral triamcinolone</label>
+          <label class="check-row"><input type="checkbox"> Intracameral bevacizumab</label>
+          <label class="check-row"><input type="checkbox"> Aqueocentesis performed</label>
+          <label class="check-row"><input type="checkbox"> Mannitol IV pre/intra-op</label>
+        </div>
+        <div><label class="lbl">Other injections / notes</label><textarea class="fi" rows="2" placeholder="Specify drug, dose, indication…"></textarea></div>
+      </div>
+    </div>
+
+  </div><!-- end sec-phaco -->
+
+  <!-- ═══ VITRECTOMY ═══ -->
+  <div id="sec-vitrectomy" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">🔬 Vitrectomy</div>
+      </div>
+      <div class="surg-body">
+        <div style="margin-bottom:12px;">
+          <div class="section-divider">Type</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="eye-btn" onclick="selToggle(this,['vit-type'])">Anterior vitrectomy</button>
+            <button class="eye-btn" onclick="selToggle(this,['vit-type'])">Pars plana vitrectomy (PPV)</button>
+          </div>
+          <div class="section-divider">Indication</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;" id="vit-indication">
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Vitreous loss (phaco complication)</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Lens instability / zonular dehiscence</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Retinal detachment</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Endophthalmitis</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Vitreous haemorrhage</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Other</button>
+          </div>
+          <div class="field-grid g3" style="margin-bottom:10px;">
+            <div><label class="lbl">Gauge (PPV)</label>
+              <select class="fi"><option>N/A — anterior</option><option>23G</option><option>25G</option><option>27G</option></select>
+            </div>
+            <div><label class="lbl">Tamponade used</label>
+              <select class="fi"><option>None</option><option>Air</option><option>SF6 gas</option><option>C3F8 gas</option><option>Silicone oil</option></select>
+            </div>
+            <div><label class="lbl">Retinal reattachment achieved</label>
+              <select class="fi"><option>N/A</option><option>Yes — complete</option><option>Yes — partial</option><option>No</option></select>
+            </div>
+          </div>
+          <div><label class="lbl">Intraoperative complications</label>
+            <div class="complication-grid">
+              <button class="comp-chip" onclick="this.classList.toggle('selected')">Iatrogenic retinal tear</button>
+              <button class="comp-chip" onclick="this.classList.toggle('selected')">Choroidal haemorrhage</button>
+              <button class="comp-chip" onclick="this.classList.toggle('selected')">Hypotony</button>
+            </div>
+          </div>
+          <div style="margin-top:10px;"><label class="lbl">Notes</label><textarea class="fi" rows="3" placeholder="Vitrectomy technique, findings, management…"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GONIOIMPLANT ═══ -->
+  <div id="sec-gonioimplant" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">🔩 Gonioimplant / Glaucoma drainage device</div>
+      </div>
+      <div class="surg-body">
+        <div class="field-grid g3" style="margin-bottom:12px;">
+          <div><label class="lbl">Device model</label>
+            <select class="fi"><option>Ahmed FP7</option><option>Ahmed S2</option><option>Baerveldt 250</option><option>Baerveldt 350</option><option>Molteno 3</option><option>Other</option></select>
+          </div>
+          <div>
+            <label class="lbl">Eye</label>
+            <div class="eye-sel" id="gonioim-eye">
+              <button class="eye-btn sel-od" onclick="selEye('gonioim-eye','od',this)">OD</button>
+              <button class="eye-btn" onclick="selEye('gonioim-eye','os',this)">OS</button>
+            </div>
+          </div>
+          <div><label class="lbl">Location (quadrant)</label>
+            <select class="fi"><option>Supero-temporal</option><option>Infero-temporal</option><option>Supero-nasal</option><option>Infero-nasal</option></select>
+          </div>
+          <div><label class="lbl">Indication</label>
+            <select class="fi"><option>Primary glaucoma</option><option>Secondary glaucoma</option><option>Uveitis-associated</option><option>Aphakic/pseudophakic</option></select>
+          </div>
+          <div><label class="lbl">Tube position</label>
+            <select class="fi"><option>Anterior chamber</option><option>Ciliary sulcus</option><option>Pars plana</option></select>
+          </div>
+          <div><label class="lbl">Plate fixation</label><input class="fi" placeholder="e.g. 8-0 nylon × 2"></div>
+        </div>
+        <div><label class="lbl">Intraoperative complications / notes</label>
+          <div class="complication-grid" style="margin-bottom:8px;">
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Tube malposition</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Haemorrhage</button>
+            <button class="comp-chip" onclick="this.classList.toggle('selected')">Choroidal effusion</button>
+          </div>
+          <textarea class="fi" rows="2" placeholder="Technique notes, suture details, pericardial patch used…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CPC ═══ -->
+  <div id="sec-cpc" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">⚡ Cyclophotocoagulation (CPC)</div>
+      </div>
+      <div class="surg-body">
+        <div class="section-divider">Technique</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;" id="cpc-type-btns">
+          <button class="eye-btn" onclick="selToggle(this,['cpc-type'])">Transscleral (TSCPC)</button>
+          <button class="eye-btn" onclick="selToggle(this,['cpc-type'])">Endoscopic (ECP)</button>
+          <button class="eye-btn" onclick="selToggle(this,['cpc-type'])">Micropulse (MP-CPC)</button>
+        </div>
+        <div class="section-divider">Pre-operative assessment</div>
+        <div style="margin-bottom:10px;">
+          <label class="check-row warning"><input type="checkbox"> ⚠ Corneal sensitivity assessed prior (required — reduced sensitivity is contraindication)</label>
+          <div style="margin-left:22px;margin-top:5px;display:flex;gap:10px;">
+            <div style="flex:1;"><label class="lbl">Corneal sensitivity OD</label><input class="fi" placeholder="e.g. Normal / Reduced / Absent"></div>
+            <div style="flex:1;"><label class="lbl">Corneal sensitivity OS</label><input class="fi" placeholder="e.g. Normal / Reduced / Absent"></div>
+          </div>
+        </div>
+        <div class="field-grid g4" style="margin-bottom:10px;">
+          <div><label class="lbl">IOP pre-op (mmHg)</label><input class="fi" placeholder="e.g. 48" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Laser power (mW)</label><input class="fi" placeholder="e.g. 1750" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Duration per spot (ms)</label><input class="fi" placeholder="e.g. 2000" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Number of spots / pops</label><input class="fi" placeholder="e.g. 32" style="font-family:var(--mono);"></div>
+          <div><label class="lbl">Clock hours treated</label><input class="fi" placeholder="e.g. 270° (3–12 o'clock)"></div>
+          <div><label class="lbl">Audible pop heard</label>
+            <select class="fi"><option>Yes — some spots</option><option>Yes — most spots</option><option>No pops</option></select>
+          </div>
+          <div>
+            <label class="lbl">Eye treated</label>
+            <div class="eye-sel" id="cpc-eye">
+              <button class="eye-btn sel-od" onclick="selEye('cpc-eye','od',this)">OD</button>
+              <button class="eye-btn" onclick="selEye('cpc-eye','os',this)">OS</button>
+              <button class="eye-btn" onclick="selEye('cpc-eye','ou',this)">OU</button>
+            </div>
+          </div>
+          <div><label class="lbl">Implant model (ECP)</label><input class="fi" placeholder="If ECP — specify probe"></div>
+        </div>
+        <div><label class="lbl">Post-CPC IOP target (mmHg)</label><input class="fi" style="width:160px;" placeholder="e.g. 10–15 mmHg"></div>
+        <div style="margin-top:10px;"><label class="lbl">Notes / complications</label>
+          <textarea class="fi" rows="2" placeholder="e.g. 270° TSCPC, 32 spots, 1750 mW × 2000 ms. Audible pop at 8/32 spots. No immediate complications."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ OTHER ═══ -->
+  <div id="sec-other" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">➕ Other surgical procedures</div>
+        <button class="btn btn-ghost btn-xs" onclick="addOtherProcedure()">＋ Add another</button>
+      </div>
+      <div class="surg-body">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Use this section for any procedure not covered above — corneal surgery, eyelid procedures, lens procedures, conjunctival flaps, enucleation, etc. Add as many as needed.</div>
+        <div id="other-procedures-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ POST-OP MONITORING ═══ -->
+  <div id="sec-postop" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">📊 Post-operative IOP trend</div>
+        <button class="btn btn-ghost btn-xs" onclick="addPostopRow()">＋ Add visit</button>
+      </div>
+      <div class="surg-body">
+        <!-- Mini trend chart -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px;">IOP trend — OD (target 10–20 mmHg)</div>
+          <div style="display:flex;gap:4px;align-items:flex-end;">
+            <div id="trend-chart" style="display:flex;align-items:flex-end;gap:4px;height:60px;"></div>
+          </div>
+          <div id="trend-labels" style="display:flex;gap:4px;margin-top:2px;"></div>
+        </div>
+        <table class="postop-table" id="postop-table">
+          <thead><tr>
+            <th>Date</th><th style="text-align:center;">Day</th>
+            <th style="text-align:center;">IOP OD</th><th style="text-align:center;">IOP OS</th>
+            <th style="text-align:center;">Vision OD</th><th style="text-align:center;">Vision OS</th>
+            <th>Notes</th>
+          </tr></thead>
+          <tbody id="postop-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="surg-section">
+      <div class="surg-section-head"><div class="surg-section-title">💊 Post-op medication protocol</div></div>
+      <div class="surg-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;font-size:11px;color:var(--text3);margin-bottom:6px;">
+          <span>Medication</span><span>Frequency</span><span>Duration</span><span></span>
+        </div>
+        <div id="postop-meds" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="addPostopMed()">＋ Add medication</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SURGICAL REPORT ═══ -->
+  <div id="sec-report" style="display:none;">
+    <div class="surg-section">
+      <div class="surg-section-head">
+        <div class="surg-section-title">📄 Surgical report</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-teal btn-sm" onclick="generateReport()">🤖 AI generate</button>
+          <button class="btn btn-primary btn-sm">🖨 Print / PDF</button>
+        </div>
+      </div>
+      <div class="surg-body">
+        <div class="field-grid g3" style="margin-bottom:12px;">
+          <div><label class="lbl">Report date</label><input class="fi" value="24 Mar 2026"></div>
+          <div><label class="lbl">Procedure(s)</label><input class="fi" value="Phacoemulsification + IOL OD"></div>
+          <div><label class="lbl">Surgeon</label><input class="fi" value="Dr. Dikla Arad, BVSc MRCVS PgCert(Ophthalmology)"></div>
+        </div>
+        <div style="margin-bottom:10px;"><label class="lbl">Preoperative diagnosis</label>
+          <input class="fi" value="Hereditary cataract OD — intermediate immature, posterior subcapsular. Suspected PRA bilateral.">
+        </div>
+        <div style="margin-bottom:10px;"><label class="lbl">Surgical findings</label>
+          <textarea class="fi" rows="4" id="report-findings">Phacoemulsification performed under general anaesthesia. Clear corneal incision 2.8mm temporal. Continuous curvilinear capsulorhexis 5.5mm. Cortical material removed by irrigation/aspiration. Posterior capsule intact throughout. ACRIVET IOL implanted in-the-bag without complication. Wound sealed with 9-0 nylon × 1. No intraoperative complications.</textarea>
+        </div>
+        <div style="margin-bottom:10px;"><label class="lbl">Postoperative instructions</label>
+          <textarea class="fi" rows="3">Prednisolone 1% OD q2h × 2 weeks, taper. Ofloxacin 0.3% OD q6h × 2 weeks. Dorzolamide/Timolol OD BID — continue. E-collar mandatory × 3 weeks. Recheck Day 1, Day 7, Day 30.</textarea>
+        </div>
+        <div><label class="lbl">Surgeon's comments / prognosis</label>
+          <textarea class="fi" rows="3" placeholder="e.g. Uncomplicated phacoemulsification. Guarded prognosis given suspected concurrent PRA — owner counselled. ERG results awaited before OS surgical planning."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end surg-main -->
+
+<!-- AI PANEL -->
+<div class="ai-panel">
+  <div class="ai-panel-head">🤖 AI surgical assistant</div>
+  <div class="ai-scroll">
+
+    <div class="ai-block">
+      <div class="ai-block-lbl">⚠ Anaesthesia considerations</div>
+      <div class="ai-card red">
+        <div class="ai-card-lbl">🫀 Cardiac — Mild MVD</div>
+        Mild mitral valve disease on file. Inform anaesthetist. Pre-anaesthetic cardiac assessment recommended. Avoid systemic NSAIDs. Monitor intraoperative BP. CRI protocols may need adjustment.
+      </div>
+      <div class="ai-card amber">
+        <div class="ai-card-lbl">💊 Tobramycin allergy</div>
+        Aminoglycoside allergy recorded. Avoid gentamicin perioperatively. Use fluoroquinolone (ofloxacin) or chloramphenicol for prophylaxis instead.
+      </div>
+      <div class="ai-card amber">
+        <div class="ai-card-lbl">🧬 MDR1 status unknown</div>
+        Border Collie — MDR1/ABCB1 mutation possible. Caution with ivermectin, loperamide, acepromazine. Test recommended before procedure.
+      </div>
+      <div class="ai-card amber">
+        <div class="ai-card-lbl">👁 IOP at induction</div>
+        Cataract + suspected PRA. Avoid prolonged hypotension. Succinylcholine contraindicated (raises IOP). Propofol + isoflurane preferred.
+      </div>
+    </div>
+
+    <div class="ai-block">
+      <div class="ai-block-lbl">Breed-specific surgical risks<span class="conf conf-h">High</span></div>
+      <div class="ai-card red">
+        <div class="ai-card-lbl">🔴 Retinal detachment — elevated risk</div>
+        Border Collie + suspected PRA: post-phaco RD risk estimated 8–15% vs ~2% in unaffected breeds. Discuss explicitly in pre-op consent. ERG ideally confirmed before proceeding.
+      </div>
+      <div class="ai-card purple">
+        <div class="ai-card-lbl">Vitreous degeneration</div>
+        Common in Border Collies. Liquefied vitreous increases risk of vitreous prolapse during phaco. Have anterior vitrectomy setup available.
+      </div>
+    </div>
+
+    <div class="ai-block">
+      <div class="ai-block-lbl">Post-op IOP alert</div>
+      <div class="ai-card teal">
+        <div class="ai-block-lbl" style="color:var(--teal);">Target: 10–20 mmHg</div>
+        Day 1 IOP spike is common post-phaco. If IOP &gt;30 at Day 1 recheck — add dorzolamide/timolol or IV mannitol. If &gt;40 — consider anterior chamber tap.
+      </div>
+    </div>
+
+    <div class="ai-block">
+      <div class="ai-block-lbl">IOL selection note<span class="conf conf-m">Medium</span></div>
+      <div class="ai-card blue">
+        Standard canine IOL power for Border Collies: +41D is a reasonable starting point (emmetropia target). Verify with biometry if available. ACRIVET and Hoya are commonly used.
+      </div>
+    </div>
+
+    <div style="font-size:10px;color:var(--text3);line-height:1.6;padding:8px;background:rgba(0,0,0,.15);border-radius:6px;margin-top:6px;">
+      Sources: Gelatt 5th ed. · Vet Ophthalmol 2019 · BSAVA · Plumb's 10th. AI confidence shown per suggestion. Veterinary clinical judgement takes precedence.
+    </div>
+  </div>
+</div>
+
+</div><!-- end workspace -->
+
+<script>
+// ── NAVIGATION ──
+function showSection(id, el){
+  ['phaco','vitrectomy','gonioimplant','cpc','other','postop','report'].forEach(s=>{
+    const el2=document.getElementById('sec-'+s);
+    if(el2) el2.style.display=s===id?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if(id==='postop') initPostop();
+  if(id==='other' && document.getElementById('other-procedures-list').children.length===0) addOtherProcedure();
+}
+
+// ── EYE SELECTOR ──
+function selEye(groupId, eye, btn){
+  document.getElementById(groupId)?.querySelectorAll('.eye-btn').forEach(b=>b.className='eye-btn');
+  btn.className = 'eye-btn sel-'+eye;
+}
+
+// ── TOGGLE SINGLE SELECT ──
+function selToggle(btn, groups){
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.eye-btn').forEach(b=>b.className='eye-btn');
+  btn.className = 'eye-btn sel-od';
+}
+
+// ── STATUS ──
+function selStatus(s, btn){
+  document.querySelectorAll('.status-btn').forEach(b=>b.className='status-btn');
+  btn.className='status-btn sel-'+s;
+}
+
+// ── IOL TOGGLE ──
+function toggleIol(cb){
+  document.getElementById('iol-details').style.display = cb.checked ? 'block' : 'none';
+}
+
+// ── COMPLICATIONS ──
+function toggleComplications(cb){
+  document.getElementById('complication-area').style.opacity = cb.checked ? '0.3' : '1';
+  document.getElementById('complication-area').style.pointerEvents = cb.checked ? 'none' : '';
+}
+
+// ── POST-OP MONITORING ──
+const postopData = [
+  {date:'24 Mar 2026', day:'D0', iodOd:'8',  iodOs:'', vis_od:'Post-op', vis_os:'', notes:'Recovery uncomplicated. E-collar in place.'},
+  {date:'25 Mar 2026', day:'D1', iodOd:'22', iodOs:'', vis_od:'Blinks to threat', vis_os:'', notes:'IOP slightly elevated — continue dorzolamide. Cornea clear.'},
+  {date:'31 Mar 2026', day:'D7', iodOd:'14', iodOs:'', vis_od:'Menace present', vis_os:'', notes:'IOP normalised. Mild anterior uveitis — prednisolone q4h.'},
+];
+
+const postopMeds = [
+  {med:'Prednisolone 1% OD', freq:'q2h → q4h → BID (taper)', dur:'8 weeks'},
+  {med:'Ofloxacin 0.3% OD', freq:'q6h', dur:'2 weeks'},
+  {med:'Dorzolamide/Timolol OD', freq:'BID', dur:'Ongoing'},
+  {med:'Diclofenac 0.1% OD', freq:'TID', dur:'4 weeks'},
+];
+
+function initPostop(){
+  const tbody = document.getElementById('postop-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = postopData.map((r,i)=>{
+    const iop = parseFloat(r.iodOd);
+    const flag = !r.iodOd ? '' : iop>25 ? '<span class="iop-flag iop-high" title="High IOP"></span>' : iop<8 ? '<span class="iop-flag iop-low" title="Low IOP"></span>' : '<span class="iop-flag iop-ok" title="Normal"></span>';
+    return `<tr>
+      <td><input value="${r.date}" style="background:transparent;border:none;color:var(--text);font-family:var(--sans);font-size:11px;outline:none;width:100%;"></td>
+      <td style="text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3);">${r.day}</td>
+      <td style="text-align:center;"><input value="${r.iodOd}" style="background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;width:40px;text-align:center;">${flag}</td>
+      <td style="text-align:center;"><input value="${r.iodOs}" placeholder="—" style="background:transparent;border:none;color:var(--text3);font-family:var(--mono);font-size:12px;outline:none;width:40px;text-align:center;"></td>
+      <td><input value="${r.vis_od}" style="background:transparent;border:none;color:var(--text2);font-family:var(--sans);font-size:11px;outline:none;width:100%;"></td>
+      <td><input value="${r.vis_os}" placeholder="—" style="background:transparent;border:none;color:var(--text3);font-family:var(--sans);font-size:11px;outline:none;width:100%;"></td>
+      <td><input value="${r.notes}" style="background:transparent;border:none;color:var(--text2);font-family:var(--sans);font-size:11px;outline:none;width:100%;"></td>
+    </tr>`;
+  }).join('');
+
+  // Trend chart
+  const chart = document.getElementById('trend-chart');
+  const labels = document.getElementById('trend-labels');
+  if(!chart) return;
+  const iops = postopData.map(r=>parseFloat(r.iodOd)||0);
+  const maxIop = Math.max(...iops, 30);
+  chart.innerHTML = iops.map((v,i)=>{
+    const pct = (v/maxIop*100);
+    const col = v>25?'var(--coral)':v<8?'var(--accent)':'var(--teal)';
+    return `<div class="trend-bar" style="height:${pct}%;background:${col};width:24px;" title="${postopData[i].day}: ${v} mmHg"></div>`;
+  }).join('');
+  labels.innerHTML = postopData.map(r=>`<div class="trend-lbl" style="width:24px;">${r.day}</div>`).join('');
+
+  // Post-op meds
+  const medsEl = document.getElementById('postop-meds');
+  if(medsEl) medsEl.innerHTML = postopMeds.map(m=>`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;">
+      <input class="fi" value="${m.med}" style="font-size:11px;padding:6px 10px;">
+      <input class="fi" value="${m.freq}" style="font-size:11px;padding:6px 10px;">
+      <input class="fi" value="${m.dur}" style="font-size:11px;padding:6px 10px;">
+      <button class="btn btn-ghost btn-xs" style="color:var(--coral);">✕</button>
+    </div>`).join('');
+}
+
+function addPostopRow(){
+  postopData.push({date:'',day:`D${postopData.length*7}`,iodOd:'',iodOs:'',vis_od:'',vis_os:'',notes:''});
+  initPostop();
+}
+function addPostopMed(){
+  postopMeds.push({med:'',freq:'',dur:''});
+  initPostop();
+}
+
+// ── OTHER PROCEDURES ──
+let otherProcCount = 0;
+function addOtherProcedure(){
+  otherProcCount++;
+  const id = 'op-'+otherProcCount;
+  const container = document.getElementById('other-procedures-list');
+  const div = document.createElement('div');
+  div.id = id;
+  div.style.cssText = 'background:var(--navy3);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;';
+  div.innerHTML = `
+    <button onclick="document.getElementById('${id}').remove()" style="position:absolute;top:10px;right:10px;background:transparent;border:none;color:var(--coral);cursor:pointer;font-size:13px;">✕</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label class="lbl">Procedure name</label><input class="fi" placeholder="e.g. Conjunctival flap OD, Entropion repair OS, Keratectomy…"></div>
+      <div>
+        <label class="lbl">Eye</label>
+        <div class="eye-sel" id="oe-${id}">
+          <button class="eye-btn sel-od" onclick="selEye('oe-${id}','od',this)">OD</button>
+          <button class="eye-btn" onclick="selEye('oe-${id}','os',this)">OS</button>
+          <button class="eye-btn" onclick="selEye('oe-${id}','ou',this)">OU</button>
+        </div>
+      </div>
+      <div><label class="lbl">Date & surgeon</label><input class="fi" placeholder="24 Mar 2026 · Dr. Arad"></div>
+    </div>
+    <div><label class="lbl">Operative notes — technique, findings, materials, complications</label>
+      <textarea class="fi" rows="4" placeholder="Describe freely — surgical approach, technique used, suture material and pattern, intraoperative findings, any complications and how they were managed, wound closure…" style="resize:vertical;"></textarea>
+    </div>`;
+  container.appendChild(div);
+}
+// Add one empty block on load for this section
+document.addEventListener('DOMContentLoaded', ()=>{ /* lazy — only add when tab opened */ });
+function generateReport(){
+  const findings = document.getElementById('report-findings');
+  if(findings && !findings.value.trim()){
+    findings.value = 'Phacoemulsification performed under general anaesthesia. Clear corneal incision 2.8mm temporal. Continuous curvilinear capsulorhexis 5.5mm. Posterior capsule intact throughout. ACRIVET IOL implanted in-the-bag without complication. Wound sealed. No intraoperative complications.';
+  }
+}
+</script>
+</body>
+</html>
